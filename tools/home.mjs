@@ -3,7 +3,7 @@
 // they are on this machine, and what state they are in. Zero dependencies; Node 22+.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const ORG = 'JesusFilm'
@@ -14,8 +14,10 @@ const LIVE_COMMITS = 5
 const LIVE_DAYS = 90
 
 const HOME = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const PROFILE = join(HOME, '.home', 'me.json')
-const CLAUDE_LOCAL = join(HOME, '.claude', 'settings.local.json')
+// One developer's files live in the main checkout, so every worktree of this repo shares them.
+const MAIN = mainCheckout(run('git', ['-C', HOME, 'rev-parse', '--path-format=absolute', '--git-common-dir']), HOME)
+const PROFILE = join(MAIN, '.home', 'me.json')
+const CLAUDE_LOCAL = join(MAIN, '.claude', 'settings.local.json')
 const SELF = 'node tools/home.mjs'
 
 // ---------- pure helpers (tested in home.test.mjs) ----------
@@ -24,6 +26,12 @@ const SELF = 'node tools/home.mjs'
 export function parseRemote(url, org = ORG) {
   const match = /github\.com[:/]+([^/]+)\/([^/\s]+?)(?:\.git)?\/?$/i.exec(url.trim())
   return match && match[1].toLowerCase() === org.toLowerCase() ? match[2] : null
+}
+
+/** The main checkout from `git rev-parse --git-common-dir`: the folder holding `.git`, else `fallback`. */
+export function mainCheckout(commonDir, fallback) {
+  const dir = commonDir?.trim()
+  return dir && basename(dir) === '.git' ? dirname(dir) : fallback
 }
 
 /** `--key value`, `--key=value` and bare `--key`; a repeated key collects every value. */
@@ -128,7 +136,7 @@ function scanClones(roots) {
     for (const entry of readdirSync(root)) {
       const path = join(root, entry)
       const gitDir = join(path, '.git')
-      if (path === HOME || !existsSync(gitDir) || !statSync(gitDir).isDirectory()) continue
+      if (path === HOME || path === MAIN || !existsSync(gitDir) || !statSync(gitDir).isDirectory()) continue
       const name = parseRemote(run('git', ['-C', path, 'remote', 'get-url', 'origin']) ?? '')
       if (name && !clones.some((clone) => clone.name.toLowerCase() === name.toLowerCase())) clones.push({ name, path })
     }
@@ -192,7 +200,7 @@ function detect({ flags }) {
   const catalog = loadCatalog()
   const profile = loadProfile()
   const roots = list(flags, 'root').map((root) => resolve(root))
-  if (!roots.length) roots.push(profile?.root ?? dirname(HOME))
+  if (!roots.length) roots.push(profile?.root ?? dirname(MAIN))
   const clones = scanClones(roots)
   const recent = recentPrs()
   const inCatalog = (name) => resolveNames([name], catalog).known[0]
@@ -228,7 +236,7 @@ function init({ flags }) {
   if (!known.length) fail('Name at least one repo: --repos core,forge')
   const changes = flags.changes?.at(-1) ?? previous?.changes ?? 'worktree'
   if (!CHANGES.includes(changes)) fail(`--changes is one of: ${CHANGES.join(', ')}`)
-  const root = resolve(flags.root?.at(-1) ?? previous?.root ?? dirname(HOME))
+  const root = resolve(flags.root?.at(-1) ?? previous?.root ?? dirname(MAIN))
 
   // A clone whose folder is not named after its repo keeps its real path.
   const paths = {}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { join } from 'node:path'
-import { changeRecipe, list, mergeDirs, parseArgs, parseRemote, repoPath, resolveNames } from './home.mjs'
+import { changeRecipe, list, mainCheckout, mergeDirs, parseArgs, parseRemote, repoPath, resolveNames } from './home.mjs'
 
 test('parseRemote reads the repo name from https and ssh remotes of the org', () => {
   assert.equal(parseRemote('https://github.com/JesusFilm/core.git'), 'core')
@@ -48,4 +48,10 @@ test('mergeDirs replaces what the tool wrote before and keeps the developer\'s o
 test('changeRecipe gives a worktree command or an in-clone branch command', () => {
   assert.match(changeRecipe('worktree').join('\n'), /worktree add <path>\.worktrees\/<branch>/)
   assert.match(changeRecipe('branch').join('\n'), /switch -c <branch> origin\/<default>/)
+})
+
+test('mainCheckout is the folder holding .git, from the main checkout or any worktree', () => {
+  assert.equal(mainCheckout(join('/dev', 'home', '.git') + '\n', '/wt'), join('/dev', 'home'))
+  assert.equal(mainCheckout('/srv/home.git', '/wt'), '/wt')
+  assert.equal(mainCheckout(null, '/wt'), '/wt')
 })

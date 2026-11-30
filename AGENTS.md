@@ -25,6 +25,7 @@ A task inside a single repo runs better from an agent started in that repo: say 
   `node tools/home.mjs check` compares it with the org on GitHub.
 - `.home/` and `.claude/settings.local.json` belong to one developer on one machine and are gitignored. Machine
   paths, tokens and thread links stay out of every committed file.
+  `home.mjs` keeps them in the main checkout, so every worktree of this repo shares one profile.
 - Tools are Node 22+ with no dependencies, so they run on every developer's machine. `node --test tools/` runs
   their tests.
 - Skills live in `.agents/skills/`; `.claude/skills/` holds a symlink to each.
