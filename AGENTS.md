@@ -1,0 +1,30 @@
+# home
+
+The JesusFilm home repo: the catalogue of the org's live repos, and the agent instructions, skills and docs they
+share. Start here for work that spans repos, or to find which repo something lives in.
+
+## Repos
+
+- `node tools/home.mjs repos` prints this developer's repos: local path, branch state, and the command for changing
+  one. Run it before reading or changing any other repo. "No profile" means: run the `setup-jfp-home` skill.
+- `node tools/home.mjs catalog` lists every live JesusFilm repo by area, from `repos.json`. A repo outside the
+  developer's profile is cloned from `github.com/JesusFilm/<name>` when the task needs it.
+
+## Changing another repo
+
+1. Read that repo's `AGENTS.md` or `CLAUDE.md` first. Its rules beat anything written here.
+2. Make the change the way `repos` prints: a worktree or a branch, as the developer chose. The clone's default
+   branch stays clean.
+3. Run that repo's own lint, type-check and tests before pushing. One pull request per repo, under that repo's rules.
+
+A task inside a single repo runs better from an agent started in that repo: say so before starting it from here.
+
+## This repo
+
+- `repos.json` is shared: one entry per live repo (`name`, `area`, `about`), changed by pull request.
+  `node tools/home.mjs check` compares it with the org on GitHub.
+- `.home/` and `.claude/settings.local.json` belong to one developer on one machine and are gitignored. Machine
+  paths, tokens and thread links stay out of every committed file.
+- Tools are Node 22+ with no dependencies, so they run on every developer's machine. `node --test tools/` runs
+  their tests.
+- Skills live in `.agents/skills/`; `.claude/skills/` holds a symlink to each.
