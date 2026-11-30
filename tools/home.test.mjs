@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { changeRecipe, list, mainCheckout, mergeDirs, parseArgs, parseRemote, repoPath, resolveNames } from './home.mjs'
+import { changeRecipe, findInMap, list, mainCheckout, mapProblems, mergeDirs, parseArgs, parseRemote, repoPath, resolveNames, usedBy } from './home.mjs'
 
 test('parseRemote reads the repo name from https and ssh remotes of the org', () => {
   assert.equal(parseRemote('https://github.com/JesusFilm/core.git'), 'core')
@@ -54,4 +55,41 @@ test('mainCheckout is the folder holding .git, from the main checkout or any wor
   assert.equal(mainCheckout(join('/dev', 'home', '.git') + '\n', '/wt'), join('/dev', 'home'))
   assert.equal(mainCheckout('/srv/home.git', '/wt'), '/wt')
   assert.equal(mainCheckout(null, '/wt'), '/wt')
+})
+
+const mapCatalog = [
+  { name: 'core', about: 'GraphQL supergraph and the media API', map: 'GLOSSARY-MAP.md', terms: ['NextSteps', 'media API'] },
+  { name: 'forge', about: 'Watch', terms: ['Watch'], uses: [{ repo: 'core', how: 'Core Sync reads the gateway.' }] },
+  { name: 'phoebe', about: 'Software factory' },
+]
+
+test('findInMap prefers an exact repo or term, else matches names, terms and about lines', () => {
+  assert.deepEqual(findInMap(mapCatalog, 'nextsteps').map((entry) => entry.name), ['core'])
+  assert.deepEqual(findInMap(mapCatalog, 'FORGE').map((entry) => entry.name), ['forge'])
+  assert.deepEqual(findInMap(mapCatalog, 'supergraph').map((entry) => entry.name), ['core'])
+  assert.deepEqual(findInMap(mapCatalog, 'nothing like it'), [])
+})
+
+test('usedBy lists the repos that use a repo, with how', () => {
+  assert.deepEqual(usedBy(mapCatalog, 'core'), [{ repo: 'forge', how: 'Core Sync reads the gateway.' }])
+  assert.deepEqual(usedBy(mapCatalog, 'phoebe'), [])
+})
+
+test('mapProblems catches unknown or self uses, missing how, shared terms and absolute map paths', () => {
+  assert.deepEqual(mapProblems(mapCatalog), [])
+  assert.deepEqual(mapProblems([
+    { name: 'a', map: '/abs.md', terms: ['X'], uses: [{ repo: 'a', how: 'h' }, { repo: 'gone', how: 'h' }] },
+    { name: 'b', terms: ['x'], uses: [{ repo: 'a' }] },
+  ]), [
+    'a: map is a path inside the repo',
+    'a: uses itself',
+    'a: uses gone, which is not in repos.json',
+    'b: term "x" also belongs to a',
+    'b: uses a without saying how',
+  ])
+})
+
+test('repos.json has no map problems', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../repos.json', import.meta.url), 'utf8'))
+  assert.deepEqual(mapProblems(catalog), [])
 })

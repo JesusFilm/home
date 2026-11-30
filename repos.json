@@ -1,52 +1,459 @@
 [
-  { "name": "core", "area": "platform", "about": "Public monorepo: GraphQL supergraph, Journeys (NextSteps) apps, the media API, Terraform." },
-  { "name": "forge", "area": "platform", "about": "Private monorepo: Watch on web, mobile and TV, the content admin, AI services." },
+  {
+    "name": "core",
+    "area": "platform",
+    "about": "Public monorepo: GraphQL supergraph, Journeys (NextSteps) apps, the media API, Terraform.",
+    "map": "GLOSSARY-MAP.md",
+    "terms": ["NextSteps", "Journeys", "Journeys Admin", "GraphQL gateway", "supergraph", "media API", "languages API", "users API", "Arclight", "short links", "Videos Admin", "Video Importer", "Player", "Plausible", "JF Proxy", "jesusfilm.org proxy"],
+    "uses": [
+      {"repo": "phoebe", "how": "phoebe.config.ts: Phoebe works issues labelled ready-for-agent here."},
+      {"repo": "hatsu", "how": ".hatsu/target.json tells Hatsu how to fix NextSteps bugs here."},
+      {"repo": "forge", "how": "workers/jf-proxy serves the jesusfilm.org zone and proxies /watch* to Watch's host (WATCH_PROXY_DEST); moving Watch or changing its paths needs the proxy changed too."},
+      {"repo": "tandem-network", "how": "Every CI and deploy workflow runs on the jfp-proxmox-core self-hosted runners tandem-network provisions; its runner controller admits core as its one public repo."}
+    ]
+  },
+  {
+    "name": "forge",
+    "area": "platform",
+    "about": "Private monorepo: Watch on web, mobile and TV, the content admin, AI services.",
+    "map": "CONCEPTS.md",
+    "terms": ["Watch", "Strapi", "Core Sync", "Core ID", "Mastra", "Smart Crop", "devotional generation", "Forge Auth", "Jesus Film Auth", "auth.jesusfilm.org", "Forge Admin", "admin.jesusfilm.org"],
+    "uses": [
+      {"repo": "core", "how": "Core Sync copies videos, dubs, editions and subtitles from the production gateway into Admin, and Watch queries the gateway at runtime. Nothing in core checks those queries: search forge before removing or renaming a gateway field."},
+      {"repo": "security-scanning", "how": ".github/workflows/security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml, infrastructure-ca-images.yml, issue-labels.yml and 3 more workflows run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
 
-  { "name": "lantern", "area": "product", "about": "Ministry career leadership, position focus and team growth." },
-  { "name": "rtlive", "area": "product", "about": "Realtime speech translation: captions in many languages, records, rooms." },
-  { "name": "youtube-studio", "area": "product", "about": "Channel-team tooling for YouTube, and the JFP Viewer Expo apps." },
-  { "name": "resource-site", "area": "product", "about": "Jesus Film resources site: Next.js, Payload CMS, Railway." },
-  { "name": "jesusfilm-ai", "area": "product", "about": "JesusFilm AI services: RAG API, web chat app, corpus package." },
-  { "name": "embers", "area": "product", "about": "Experimental sister product to Forge; experiments can graduate into Forge." },
-  { "name": "little-light-library", "area": "product", "about": "Multilingual illustrated Bible story reader for children." },
-  { "name": "story-lab", "area": "product", "about": "Biblical stories as playable 3D game prototypes, with reusable assets." },
-  { "name": "growthspaces", "area": "product", "about": "Growth Space API: connects visitors to experiences crafted for them." },
-  { "name": "Daily-Bible-Pause", "area": "product", "about": "The Daily Bible Pause waitlist page and a second site, under `apps/`." },
-  { "name": "prayer-board", "area": "product", "about": "Shared live board for team prayer times." },
-  { "name": "asset-management", "area": "product", "about": "Rails app tracking the org's tech equipment and tech-budget allocations." },
-  { "name": "office-tv-controller", "area": "product", "about": "Samsung office display controller and dashboard-PC kiosk deployment." },
-  { "name": "still", "area": "product", "about": "" },
-  { "name": "getmynextstep", "area": "product", "about": "" },
+  {
+    "name": "lantern",
+    "area": "product",
+    "about": "Ministry career leadership, position focus and team growth.",
+    "map": "GLOSSARY.md",
+    "terms": ["Lantern", "position focus", "career lead", "ds-lantern.jesusfilm.org"],
+    "uses": [
+      {"repo": "forge", "how": "server/jesusfilm.ts and server/owner-api-http.ts sign people in and check MCP tokens against Forge Auth (auth.jesusfilm.org/api/auth), with the jfp_lantern_* clients registered in Forge."}
+    ]
+  },
+  {
+    "name": "rtlive",
+    "area": "product",
+    "about": "Realtime speech translation: captions in many languages, records, rooms.",
+    "terms": ["rtlive", "rtlive.app", "caption window", "capture box"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/ci.yml runs the shared scan.yml workflow as its security job."},
+      {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "youtube-studio",
+    "area": "product",
+    "about": "Channel-team tooling for YouTube, and the JFP Viewer Expo apps.",
+    "map": "CONTEXT-MAP.md",
+    "terms": ["Resonance", "Wheat", "Insights", "Field interviews", "JFP Viewer", "Studio extension"],
+    "uses": [
+      {"repo": "core", "how": "Wheat writes YouTube match decisions and master repairs to the media API through the production gateway; the JFP Viewer apps read the catalogue from it."},
+      {"repo": "phoebe", "how": "phoebe-agent devDependency and phoebe.config.ts: Phoebe works issues labelled ready-for-agent here."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml, gitleaks.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "resource-site",
+    "area": "product",
+    "about": "Jesus Film resources site: Next.js, Payload CMS, Railway.",
+    "terms": ["Jesus Film Resources", "resources site"],
+    "uses": [
+      {"repo": "forge", "how": "src/lib/auth/forge.ts signs Payload CMS editors in through Forge Auth (AUTH_ISSUER_URL, default auth.jesusfilm.org/api/auth)."},
+      {"repo": "core", "how": "src/cms/blocks.ts allows api.arclight.org video embeds, so pages play JESUS film videos through Arclight."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "checks.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "jesusfilm-ai",
+    "area": "product",
+    "about": "JesusFilm AI services: RAG API, web chat app, corpus package.",
+    "terms": ["JesusFilm AI", "Things Above Bot", "Guzo.ai"],
+    "uses": [
+      {"repo": "core", "how": "apps/api/src/scrapers/arclight-videos.ts and scripts/sync-arclight-localizations.js pull video metadata from the Arclight v2 API into the RAG corpus."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml, issue-labels.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "embers",
+    "area": "product",
+    "about": "Experimental sister product to Forge; experiments can graduate into Forge.",
+    "terms": ["Embers", "AI Media Lab", "Inspiration Feed"],
+    "uses": [
+      {"repo": "forge", "how": "apps/aimedialab/scripts/trigger-discovery.sh starts Forge Mastra's /forge-{youtube,pinterest,instagram}-discovery routes, whose bots read /api/discovery-sources and write /api/inspiration-candidates here."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "security-image.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "little-light-library",
+    "area": "product",
+    "about": "Multilingual illustrated Bible story reader for children.",
+    "map": "CONTEXT.md",
+    "terms": ["Little Light Library"]
+  },
+  {
+    "name": "story-lab",
+    "area": "product",
+    "about": "Biblical stories as playable 3D game prototypes, with reusable assets.",
+    "terms": ["Story Lab", "Shepherd Maze", "Shepherd Adventure", "Sermon in the Crowd", "Maze Foundry", "Kokoro Voice Lab"],
+    "uses": [
+      {"repo": "little-light-library", "how": "projects/portal/publication.json links a portal tile to Little Light Library's GitHub Pages site."}
+    ]
+  },
+  {
+    "name": "growthspaces",
+    "area": "product",
+    "about": "Growth Space API: connects visitors to experiences crafted for them.",
+    "terms": ["Growth Spaces", "Growth Space"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "rubyonrails.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "Daily-Bible-Pause",
+    "area": "product",
+    "about": "The Daily Bible Pause waitlist page and the JFP mobile app roadmap, each under `apps/`.",
+    "terms": ["Daily Bible Pause", "dailybiblepause.jesusfilm.org", "JFP mobile app roadmap", "app-roadmap.jesusfilm.org"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml, live.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "prayer-board",
+    "area": "product",
+    "about": "Shared live board for team prayer times.",
+    "map": "CONCEPTS.md",
+    "terms": ["Prayer Board"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "container.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "asset-management",
+    "area": "product",
+    "about": "Rails app tracking the org's tech equipment and tech-budget allocations.",
+    "terms": ["Asset Management Tool", "tech budget"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "office-tv-controller",
+    "area": "product",
+    "about": "Samsung office display controller and dashboard-PC kiosk deployment.",
+    "terms": ["office TV", "jfp-tv-1-pc"],
+    "uses": [
+      {"repo": "lantern", "how": "lantern_bridge.py proxies Lantern's read-only team API (/api/v1/team-updates, team-points) at LANTERN_URL for the Team dashboard."}
+    ]
+  },
+  {
+    "name": "still",
+    "area": "product",
+    "about": "Phone-first PWA Bible reader: one verse at a time, works offline.",
+    "map": "CONTEXT.md",
+    "terms": ["Still", "Memory Mode", "Passage Picker"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow, and security.yml uses its setup-docker-cache action."},
+      {"repo": "tandem-network", "how": "security.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "getmynextstep",
+    "area": "product",
+    "about": "Redirect and short-link service at getmynextstep.com: sends visitors on by video, language and campaign.",
+    "map": "CONTEXT.md",
+    "terms": ["Get My Next Step", "getmynextstep.com"],
+    "uses": [
+      {"repo": "core", "how": "src/root-redirect.ts queries the production gateway for language codes, and src/api/index.ts proxies the admin's read-only gateway queries."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "deploy.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
 
-  { "name": "jesusfactorfiction.com", "area": "site", "about": "Microsites (Website Factory): create and manage websites across multiple domains." },
-  { "name": "behindthejersey.org", "area": "site", "about": "Behind the Jersey rugby campaign website." },
-  { "name": "football-2026", "area": "site", "about": "World Cup 2026 campaign microsite." },
-  { "name": "freejesusfilm.org", "area": "site", "about": "Find the JESUS film and related resources by country or language." },
-  { "name": "inspirationalfilms.com", "area": "site", "about": "Inspirational Films website." },
+  {
+    "name": "jesusfactorfiction.com",
+    "area": "site",
+    "about": "Microsites (Website Factory): create and manage websites across multiple domains.",
+    "map": "CONTEXT.md",
+    "terms": ["Microsites", "Website Factory", "Jesus: Fact or Fiction?", "afterthevideo.com", "christmasgatherings.com"],
+    "uses": [
+      {"repo": "forge", "how": "lib/forge/*.ts (verified-video, film-stills, film-moments, video-description) query Forge Admin GraphQL (FORGE_ADMIN_GRAPHQL_URL) for verified videos, film stills and descriptions."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml, preview-monitor.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "behindthejersey.org",
+    "area": "site",
+    "about": "Behind the Jersey rugby campaign website.",
+    "map": "CONTEXT.md",
+    "terms": ["Behind the Jersey"],
+    "uses": [
+      {"repo": "security-scanning", "how": "community-security-scan.yml calls the shared scan.yml workflow, and security-image.yml uses its setup-docker-cache action."},
+      {"repo": "tandem-network", "how": "checks.yml, security-image.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "football-2026",
+    "area": "site",
+    "about": "World Cup 2026 campaign microsite.",
+    "terms": ["World Cup 2026 Activate", "football2026.nextstep.is"],
+    "uses": [
+      {"repo": "core", "how": "lib/journeys.ts and lib/country-views.ts query the production gateway's journeys(where: {teamId}) at runtime, then read Plausible stats for the api-journeys-journey-<id> sites core's Journeys provisions."}
+    ]
+  },
+  {
+    "name": "freejesusfilm.org",
+    "area": "site",
+    "about": "Find the JESUS film and related resources by country or language.",
+    "map": "CONTEXT.md",
+    "terms": ["Free Jesus Film"],
+    "uses": [
+      {"repo": "core", "how": "lib/core-catalog.ts queries the production gateway (CORE_API_URL) for video variants, Mux playback ids, countries and languages, for the CMS media picker and geography endpoints."},
+      {"repo": "security-scanning", "how": "community-security-scan.yml calls the shared scan.yml workflow, and security-image.yml uses its setup-docker-cache action."},
+      {"repo": "tandem-network", "how": "ci.yml, security-image.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "inspirationalfilms.com",
+    "area": "site",
+    "about": "Inspirational Films website.",
+    "terms": ["Inspirational Films"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
 
-  { "name": "jfp-app-cache-builder", "area": "media", "about": "Builds offline content databases for the iOS and Android apps from the Jesus Film API." },
-  { "name": "jfp-video-end-card", "area": "media", "about": "Generates the end card for a piece of media." },
-  { "name": "youtube-foundry", "area": "media", "about": "Per-language video assembly and YouTube draft-upload pipeline for the JESUS Film." },
-  { "name": "ytdt-claims-console", "area": "media", "about": "MCN claims process automation: console." },
-  { "name": "ytdt-claims-pipeline", "area": "media", "about": "MCN claims process automation: pipeline." },
-  { "name": "arclight-analytics", "area": "media", "about": "Arclight analytics on Cloud Run, Pub/Sub and the BigQuery reporting tables." },
-  { "name": "arclight-data-transfer", "area": "media", "about": "Daily legacy data transfers and historical play-custom reconciliation." },
-  { "name": "playmap", "area": "media", "about": "Archived Playmap KML application and BigQuery query migration preparation." },
-  { "name": "cast-receiver", "area": "media", "about": "Static Google Cast receiver and shared images." },
+  {
+    "name": "jfp-app-cache-builder",
+    "area": "media",
+    "about": "Builds offline content databases for the iOS and Android apps from the Jesus Film API.",
+    "terms": ["App Cache Builder", "offline cache database"],
+    "uses": [
+      {"repo": "core", "how": "apps/tool/src/lib/client.ts queries the production gateway for languages, media items, countries and Bible codes, typed from the gateway schema; apps/tool/src/lib/languages.ts hand-copies core's apps/arclight language-tag list."}
+    ]
+  },
+  {
+    "name": "jfp-video-end-card",
+    "area": "media",
+    "about": "Generates the end card for a piece of media.",
+    "terms": ["end card", "End Card Generator"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "youtube-foundry",
+    "area": "media",
+    "about": "Per-language video assembly and YouTube draft-upload pipeline for the JESUS Film.",
+    "terms": ["Foundry"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "ytdt-claims-console",
+    "area": "media",
+    "about": "MCN claims process automation: console.",
+    "terms": ["YouTube MCN Pipeline Dashboard", "ytdt-claims-console.jesusfilm.org"],
+    "uses": [
+      {"repo": "ytdt-claims-pipeline", "how": "Calls the pipeline's REST API at NEXT_PUBLIC_API_URL (/api/runs, /api/verdicts/classify, /api/exports, /api/auth/google…), defined in the pipeline's src/routes/api.js and auth.js."}
+    ]
+  },
+  {
+    "name": "ytdt-claims-pipeline",
+    "area": "media",
+    "about": "MCN claims process automation: pipeline.",
+    "terms": ["MCN claims", "Daily Claims Ingest", "youtube_mcn_claims"]
+  },
+  {
+    "name": "arclight-analytics",
+    "area": "media",
+    "about": "Arclight analytics on Cloud Run, Pub/Sub and the BigQuery reporting tables.",
+    "terms": ["Arclight analytics", "analytics.arclight.org", "me2_event"],
+    "uses": [
+      {"repo": "core", "how": "The intake API loads its API keys from jfp-data-warehouse.nextsteps.public_ArclightApiKey, a BigQuery copy of core's media-database ArclightApiKey table (infra/main.tf, src/key-cache.js); a schema change there stops it starting."},
+      {"repo": "security-scanning", "how": "community-security-scan.yml calls the shared scan.yml workflow, and ci.yml uses its setup-docker-cache action."},
+      {"repo": "tandem-network", "how": "ci.yml, deploy-isolated.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "arclight-data-transfer",
+    "area": "media",
+    "about": "Daily refresh of ten legacy MySQL reporting tables (YouTube plays, media components, countries) into BigQuery.",
+    "terms": ["MySQL reporting transfer", "main-data-transfer"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "playmap",
+    "area": "media",
+    "about": "Playmap KML play map: the archived PHP original and its Cloud Run and BigQuery replacement.",
+    "terms": ["Playmap", "playmap.jesusfilm.org"],
+    "uses": [
+      {"repo": "arclight-analytics", "how": "The Cloud Run backend (playmap/backend.py, bigquery/playmap_query.py) queries jfp-data-warehouse.redshift.me2_event, which arclight-analytics' batch job writes."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml, deploy.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "cast-receiver",
+    "area": "media",
+    "about": "Static Google Cast receiver and shared images.",
+    "terms": ["Cast receiver", "cast.jesusfilm.org"]
+  },
 
-  { "name": "phoebe", "area": "agents", "about": "Software factory: labelled GitHub issues in, pull requests out. Published as `phoebe-agent`." },
-  { "name": "hatsu", "area": "agents", "about": "Autonomous bug-fixing pipeline for NextSteps: intake to fix to verification." },
-  { "name": "content-agents", "area": "agents", "about": "Scheduled agents that open content-improvement PRs on the video catalogue." },
-  { "name": "recon", "area": "agents", "about": "Engineer-owned agentic-workflow coach." },
-  { "name": "jfp-changelog", "area": "agents", "about": "History of software shipped at Jesus Film, with a changelog skill and MCP server." },
-  { "name": "mpdx-mcp-server", "area": "agents", "about": "MCP server for the MPDX GraphQL API: contacts, tasks, donations, appeals." },
-  { "name": "slack-bug-bot", "area": "agents", "about": "Slack bot that turns bug reports into Linear tickets and keeps the two in sync." },
+  {
+    "name": "phoebe",
+    "area": "agents",
+    "about": "Software factory: labelled GitHub issues in, pull requests out. Published as `phoebe-agent`.",
+    "map": "GLOSSARY.md",
+    "terms": ["phoebe-agent", "software factory", "ready-for-agent"]
+  },
+  {
+    "name": "hatsu",
+    "area": "agents",
+    "about": "Autonomous bug-fixing pipeline for NextSteps: intake to fix to verification.",
+    "map": "CONTEXT.md",
+    "terms": ["Hatsu", "Cade", "Vera"],
+    "uses": [
+      {"repo": "core", "how": "hatsu.config.ts targets JesusFilm/core: it clones core, runs core's pnpm install / affected:lint / affected:test gates, and points at its apps/journeys and apps/journeys-admin paths."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "content-agents",
+    "area": "agents",
+    "about": "Scheduled agents that open content-improvement PRs on the video catalogue.",
+    "uses": [
+      {"repo": "forge", "how": "scripts/fetch-catalog.sh, fetch-video.sh and fetch-subtitles.sh query Forge Admin's public GraphQL (Query.videos, Query.videoBySlug)."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "on-merge.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "recon",
+    "area": "agents",
+    "about": "Engineer-owned agentic-workflow coach.",
+    "map": "docs/GLOSSARY.md",
+    "terms": ["Recon"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "jfp-changelog",
+    "area": "agents",
+    "about": "History of software shipped at Jesus Film, with a changelog skill and MCP server.",
+    "map": "CONTEXT.md",
+    "terms": ["Changelog MCP", "changelog skill", "changelog.jesusfilm.org"],
+    "uses": [
+      {"repo": "forge", "how": "app/lib/auth/config.ts signs users and MCP clients in through Forge Auth; forge's apps/auth owns the changelog:* scopes and hardcodes the Changelog MCP resource URL (changelog-oauth-resources.ts)."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "pr-title.yml, security-image.yml, verify.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "mpdx-mcp-server",
+    "area": "agents",
+    "about": "MCP server for the MPDX GraphQL API: contacts, tasks, donations, appeals.",
+    "map": "CONTEXT.md",
+    "terms": ["MPDX", "MPDX MCP"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "slack-bug-bot",
+    "area": "agents",
+    "about": "Slack bot that turns bug reports into Linear tickets and keeps the two in sync.",
+    "terms": ["Bug Bot", "/bug"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
 
-  { "name": "engineering-strategy", "area": "engineering", "about": "FY27 Digital Strategies Engineering strategy and its decision rationale." },
-  { "name": "engineering-fieldnotes", "area": "engineering", "about": "Learning book for teams adopting AI and agentic engineering." },
-  { "name": "security-scanning", "area": "engineering", "about": "Shared Semgrep scanning workflow for private repos." },
-  { "name": "tandem-network", "area": "engineering", "about": "Production network configuration and operations; home of the CI runner guide." },
-  { "name": "ci-scaleset-canary", "area": "engineering", "about": "Proxmox runner scale-set canary; manual tests only." },
-  { "name": "domain-management", "area": "engineering", "about": "Domain transfer playbook and WHOIS privacy policy." },
-  { "name": "quiz-builder-assessment", "area": "engineering", "about": "Technical assessment used when interviewing engineers." }
+  {
+    "name": "engineering-strategy",
+    "area": "engineering",
+    "about": "FY27 Digital Strategies Engineering strategy and its decision rationale.",
+    "terms": ["FY27 strategy", "Love What We Build", "Rethink How We Build", "Product Bridge"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "engineering-fieldnotes",
+    "area": "engineering",
+    "about": "Learning book for teams adopting AI and agentic engineering.",
+    "terms": ["Engineering Fieldnotes", "Fieldnotes"]
+  },
+  {
+    "name": "security-scanning",
+    "area": "engineering",
+    "about": "Shared Semgrep scanning workflow for private repos.",
+    "terms": ["Community security scan", "scan.yml"],
+    "uses": [
+      {"repo": "tandem-network", "how": "scan.yml, test.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "tandem-network",
+    "area": "engineering",
+    "about": "Production network configuration and operations; home of the CI runner guide.",
+    "terms": ["Tandem", "JFP00", "JFP01", "jfp-proxmox-private", "jfp-proxmox-core", "self-hosted runners"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "ci-scaleset-canary",
+    "area": "engineering",
+    "about": "Proxmox runner scale-set canary; manual tests only.",
+    "terms": ["scale-set canary"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "canary.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "domain-management",
+    "area": "engineering",
+    "about": "Domain portfolio app: registrations, renewals and owners, refreshed from Cloudflare Registrar; transfer playbook.",
+    "map": "CONTEXT.md",
+    "terms": ["Domain Management", "domain portfolio"],
+    "uses": [
+      {"repo": "forge", "how": "src/server/settings.ts signs staff in through Forge Auth (OIDC); forge's apps/auth registers the client and issues the domain-management:access scope."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "quiz-builder-assessment",
+    "area": "engineering",
+    "about": "Technical assessment used when interviewing engineers.",
+    "terms": ["Quiz Builder"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
+      {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  }
 ]
