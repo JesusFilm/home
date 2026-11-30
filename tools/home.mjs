@@ -93,6 +93,44 @@ export function changeRecipe(changes) {
       ]
 }
 
+/**
+ * What is wrong with the catalogue's map fields: `map` (the repo's own context map, a path inside it),
+ * `terms` (org words that mean this repo) and `uses` ({ repo, how }: repos a change can break this one from).
+ */
+export function mapProblems(catalog) {
+  const problems = []
+  const owner = {}
+  for (const entry of catalog) {
+    if (entry.map !== undefined && (typeof entry.map !== 'string' || !entry.map || entry.map.startsWith('/'))) {
+      problems.push(`${entry.name}: map is a path inside the repo`)
+    }
+    for (const term of entry.terms ?? []) {
+      const key = term.toLowerCase()
+      if (owner[key] && owner[key] !== entry.name) problems.push(`${entry.name}: term "${term}" also belongs to ${owner[key]}`)
+      owner[key] ??= entry.name
+    }
+    for (const use of entry.uses ?? []) {
+      if (!catalog.some((other) => other.name === use.repo)) problems.push(`${entry.name}: uses ${use.repo}, which is not in repos.json`)
+      if (use.repo === entry.name) problems.push(`${entry.name}: uses itself`)
+      if (!use.how) problems.push(`${entry.name}: uses ${use.repo} without saying how`)
+    }
+  }
+  return problems
+}
+
+/** Catalogue entries a query names: a repo or term exactly, else every repo whose name, terms or about contain it. */
+export function findInMap(catalog, query) {
+  const q = query.toLowerCase()
+  const exact = catalog.filter((entry) => entry.name.toLowerCase() === q || (entry.terms ?? []).some((term) => term.toLowerCase() === q))
+  if (exact.length) return exact
+  return catalog.filter((entry) => [entry.name, entry.about, ...(entry.terms ?? [])].some((text) => text?.toLowerCase().includes(q)))
+}
+
+/** The repos that list `name` in their `uses`, each with how. */
+export function usedBy(catalog, name) {
+  return catalog.flatMap((entry) => (entry.uses ?? []).filter((use) => use.repo === name).map((use) => ({ repo: entry.name, how: use.how })))
+}
+
 // ---------- the machine ----------
 
 function run(cmd, args, cwd) {
@@ -331,6 +369,31 @@ function catalogCommand({ flags }) {
   console.log(`\n* in your profile. Clone any of them from github.com/${ORG}/<name>.`)
 }
 
+/** Which repo a term or repo name points at, what it uses, what uses it, and where its own map is. */
+function mapCommand({ _: words, flags }) {
+  const catalog = loadCatalog()
+  const query = words.join(' ').trim()
+  const mapped = (entry) => entry.map || entry.terms?.length || entry.uses?.length || usedBy(catalog, entry.name).length
+  const found = query ? findInMap(catalog, query) : catalog.filter(mapped)
+  if (flags.json) return console.log(JSON.stringify(found.map((entry) => ({ ...entry, usedBy: usedBy(catalog, entry.name) })), null, 2))
+  if (!found.length) fail(`Nothing in repos.json matches "${query}". Try ${SELF} catalog.`)
+
+  const profile = loadProfile()
+  for (const entry of found) {
+    console.log(`${entry.name} (${entry.area}): ${entry.about || 'No description yet.'}`)
+    if (entry.map) {
+      const local = profile?.repos.includes(entry.name) ? join(repoPath(profile, entry.name), entry.map) : null
+      console.log(`  Its own map: ${local && existsSync(local) ? local : `${entry.map} in ${ORG}/${entry.name}`}`)
+    }
+    if (entry.terms?.length) console.log(`  Terms: ${entry.terms.join(', ')}`)
+    for (const use of entry.uses ?? []) console.log(`  Uses ${use.repo}: ${use.how}`)
+    for (const use of usedBy(catalog, entry.name)) console.log(`  Used by ${use.repo}: ${use.how}`)
+  }
+  if (found.some((entry) => usedBy(catalog, entry.name).length)) {
+    console.log('\nBefore changing a repo, check that the repos using it still work.')
+  }
+}
+
 /** Compare repos.json with the org on GitHub. Exits 1 when the catalogue needs a change. */
 function check() {
   const catalog = loadCatalog()
@@ -361,19 +424,22 @@ function check() {
   })
   const badArea = catalog.filter((entry) => !AREAS.includes(entry.area))
   const undescribed = catalog.filter((entry) => !entry.about)
+  const mapErrors = mapProblems(catalog)
 
   for (const repo of missing) console.log(`MISSING  ${repo.name}: ${commits(repo)} commits in ${LIVE_DAYS} days, not in repos.json`)
   for (const entry of gone) console.log(`GONE     ${entry.name}: archived or no longer in ${ORG}`)
   for (const entry of badArea) console.log(`AREA     ${entry.name}: "${entry.area}" is not one of ${AREAS.join(', ')}`)
   for (const entry of undescribed) console.log(`ABOUT    ${entry.name}: needs a description`)
+  for (const problem of mapErrors) console.log(`MAP      ${problem}`)
   console.log(`${catalog.length} catalogued, ${org.filter((repo) => !repo.isArchived).length} unarchived in ${ORG}.`)
-  if (missing.length || gone.length || badArea.length) process.exit(1)
+  if (missing.length || gone.length || badArea.length || mapErrors.length) process.exit(1)
 }
 
 const HELP = `${SELF} <command>
 
   repos              Your repos: path, state, and how to change one. --json for data.
   catalog            Every live ${ORG} repo by area. --json for data.
+  map [term|repo]    Which repo a term means, what it uses and what uses it, and its own context map.
   detect             What this machine and GitHub say you work in, as JSON. --root <dir> to look elsewhere.
   init               Write your profile: --repos a,b [--root <dir>] [--changes worktree|branch]
                      [--agents claude,codex,cursor] [--path <repo>=<dir>]
@@ -385,6 +451,7 @@ const HELP = `${SELF} <command>
 const COMMANDS = {
   repos,
   catalog: catalogCommand,
+  map: mapCommand,
   detect,
   init,
   add: (args) => edit(args._, (current, names) => [...new Set([...current, ...names])]),

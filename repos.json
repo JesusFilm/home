@@ -1,10 +1,39 @@
 [
-  { "name": "core", "area": "platform", "about": "Public monorepo: GraphQL supergraph, Journeys (NextSteps) apps, the media API, Terraform." },
-  { "name": "forge", "area": "platform", "about": "Private monorepo: Watch on web, mobile and TV, the content admin, AI services." },
+  {
+    "name": "core",
+    "area": "platform",
+    "about": "Public monorepo: GraphQL supergraph, Journeys (NextSteps) apps, the media API, Terraform.",
+    "map": "GLOSSARY-MAP.md",
+    "terms": ["NextSteps", "Journeys", "Journeys Admin", "GraphQL gateway", "supergraph", "media API", "languages API", "users API", "Arclight", "short links", "Videos Admin", "Video Importer", "Player", "Plausible"],
+    "uses": [
+      {"repo": "phoebe", "how": "phoebe.config.ts: Phoebe works issues labelled ready-for-agent here."},
+      {"repo": "hatsu", "how": ".hatsu/target.json tells Hatsu how to fix NextSteps bugs here."}
+    ]
+  },
+  {
+    "name": "forge",
+    "area": "platform",
+    "about": "Private monorepo: Watch on web, mobile and TV, the content admin, AI services.",
+    "map": "CONCEPTS.md",
+    "terms": ["Watch", "Strapi", "Core Sync", "Core ID", "Mastra", "Smart Crop", "devotional generation"],
+    "uses": [
+      {"repo": "core", "how": "Core Sync copies videos, dubs, editions and subtitles from the production gateway into Admin, and Watch queries the gateway at runtime. Nothing in core checks those queries: search forge before removing or renaming a gateway field."}
+    ]
+  },
 
   { "name": "lantern", "area": "product", "about": "Ministry career leadership, position focus and team growth." },
   { "name": "rtlive", "area": "product", "about": "Realtime speech translation: captions in many languages, records, rooms." },
-  { "name": "youtube-studio", "area": "product", "about": "Channel-team tooling for YouTube, and the JFP Viewer Expo apps." },
+  {
+    "name": "youtube-studio",
+    "area": "product",
+    "about": "Channel-team tooling for YouTube, and the JFP Viewer Expo apps.",
+    "map": "CONTEXT-MAP.md",
+    "terms": ["Resonance", "Wheat", "Insights", "Field interviews", "JFP Viewer", "Studio extension"],
+    "uses": [
+      {"repo": "core", "how": "Wheat writes YouTube match decisions and master repairs to the media API through the production gateway; the JFP Viewer apps read the catalogue from it."},
+      {"repo": "phoebe", "how": "phoebe-agent devDependency and phoebe.config.ts: Phoebe works issues labelled ready-for-agent here."}
+    ]
+  },
   { "name": "resource-site", "area": "product", "about": "Jesus Film resources site: Next.js, Payload CMS, Railway." },
   { "name": "jesusfilm-ai", "area": "product", "about": "JesusFilm AI services: RAG API, web chat app, corpus package." },
   { "name": "embers", "area": "product", "about": "Experimental sister product to Forge; experiments can graduate into Forge." },
@@ -34,7 +63,13 @@
   { "name": "playmap", "area": "media", "about": "Archived Playmap KML application and BigQuery query migration preparation." },
   { "name": "cast-receiver", "area": "media", "about": "Static Google Cast receiver and shared images." },
 
-  { "name": "phoebe", "area": "agents", "about": "Software factory: labelled GitHub issues in, pull requests out. Published as `phoebe-agent`." },
+  {
+    "name": "phoebe",
+    "area": "agents",
+    "about": "Software factory: labelled GitHub issues in, pull requests out. Published as `phoebe-agent`.",
+    "map": "GLOSSARY.md",
+    "terms": ["phoebe-agent", "software factory", "ready-for-agent"]
+  },
   { "name": "hatsu", "area": "agents", "about": "Autonomous bug-fixing pipeline for NextSteps: intake to fix to verification." },
   { "name": "content-agents", "area": "agents", "about": "Scheduled agents that open content-improvement PRs on the video catalogue." },
   { "name": "recon", "area": "agents", "about": "Engineer-owned agentic-workflow coach." },
