@@ -7,7 +7,8 @@ description: "Set up or change this developer's home-repo profile: which JesusFi
 
 The **profile** (`.home/me.json`, gitignored) records how one developer uses this repo on one machine: their repos,
 the folder their clones live in, how an agent changes a repo, and which coding agents they run. `tools/home.mjs` owns
-the file; write it only through the commands below.
+the file and keeps it in the main checkout, which every worktree of this repo shares; write it only through the
+commands below.
 
 A developer who only wants to add or drop repos: `node tools/home.mjs add <repo>...` or `drop <repo>...`, then steps 5
 and 6. Everything else (first run, a new machine, a moved clone folder) takes every step.
