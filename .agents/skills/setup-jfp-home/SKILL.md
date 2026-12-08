@@ -61,11 +61,15 @@ and 8. One who only wants Slack connected, or their people.json entry added or c
      entry in `~/.cursor/mcp.json` for Cursor. Nothing is committed and no token is shared: each developer signs in
      with their own Slack account. Slack's server only accepts sign-in from apps Slack registered, and Slack has none
      for Codex yet: tell a Codex user to use Claude Code or Cursor for Slack work.
-   - Sign them in, for each agent the output says `needs sign-in`. Claude Code: run `claude mcp login slack` yourself,
-     in the background, and tell the developer a Slack page opens in their browser: pick the JesusFilm workspace and
-     Allow. Over SSH add `--no-browser`: it prints a link for them to open, and they paste back the address the
-     browser ends on. Cursor: they run `cursor-agent mcp login slack`, or in Cursor open Settings, MCP, `slack`,
-     Connect, and approve the server when Cursor asks.
+   - Sign them in, for each agent the output says `needs sign-in`. Claude Code: `claude mcp login slack` refuses to
+     run without a terminal, so run it yourself in the background under one: `script -qfc "claude mcp login slack"
+     /dev/null` (macOS: `script -q /dev/null claude mcp login slack`). It opens the browser and waits on
+     `localhost:3118`; read the sign-in link from its output and show it to the developer in full, in case the browser
+     did not open. Tell them to pick the JesusFilm workspace and Allow, and wait for the command to exit. Over SSH the
+     callback cannot reach the remote machine: the developer runs `claude mcp login slack --no-browser` in their own
+     terminal instead, opens the link, and pastes back the address the browser ends on. Cursor: they run
+     `cursor-agent mcp login slack`, or in Cursor open Settings, MCP, `slack`, Connect, and approve the server when
+     Cursor asks.
    - When Slack refuses the sign-in because the app is not approved, a JesusFilm Slack admin has to approve the Claude
      or Cursor app for MCP: tell the developer, and go on to step 7.
    - Run `node tools/home.mjs slack` again. Done when each agent they wanted connected says `connected`. Tell them a

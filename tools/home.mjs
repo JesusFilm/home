@@ -380,6 +380,7 @@ function detect({ flags }) {
   const clones = scanClones(roots)
   const recent = recentPrs()
   const inCatalog = (name) => resolveNames([name], catalog).known[0]
+  const self = parseRemote(run('git', ['-C', HOME, 'remote', 'get-url', 'origin']) ?? '')
 
   const suggested = []
   const suggest = (name, why) => {
@@ -399,7 +400,7 @@ function detect({ flags }) {
     clones,
     recent: recent ?? [],
     suggested,
-    uncatalogued: [...new Set([...clones, ...(recent ?? [])].map((repo) => repo.name).filter((name) => !inCatalog(name)))],
+    uncatalogued: [...new Set([...clones, ...(recent ?? [])].map((repo) => repo.name).filter((name) => !inCatalog(name) && name !== self))],
     profile,
   }, null, 2))
 }
@@ -610,7 +611,7 @@ function slackAgent(agent, connect) {
     if (!found) return row(null, null, `Connect: ${SELF} slack --connect`)
     const next = {
       connected: null,
-      login: `Sign in: claude mcp login "${found.name}" (opens the browser; --no-browser over SSH), or /mcp in Claude Code. Sessions started before this see Slack after a restart.`,
+      login: `Sign in, in a terminal: claude mcp login "${found.name}" (it opens the browser; add --no-browser over SSH), or /mcp in Claude Code. Sessions started before this see Slack after a restart.`,
       approval: 'Approve it: /mcp in Claude Code.',
       failed: `Check it: claude mcp get "${found.name}". A Slack admin may still have to approve the Claude app for MCP.`,
     }[found.state]
