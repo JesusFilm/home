@@ -13,6 +13,19 @@ share. Start here for work that spans repos, or to find which repo something liv
   uses, what uses it, and where its own context map is. Read that map for anything inside the repo. Before changing
   a repo, run `map` on it and check that the repos using it still work.
 
+## People and Slack
+
+- `people.json` maps each developer's GitHub logins (bot and agent accounts whose pull requests count as theirs) to
+  their Slack member id. `node tools/home.mjs who <github-login|U...|@handle|name>` looks someone up on both sides.
+  Use it to turn a pull request, issue or commit author into a Slack mention (`<@U...>`), to find the pull requests
+  of someone named in Slack (`gh search prs --author <login>` for each login), and to say whose a bot's pull request
+  is. Someone missing: find them (`slack_search_users`, `gh api users/<login>`), confirm with the developer, and add
+  them by pull request; setup adds each developer's own entry.
+- Setup connects each developer's agents to the JFP Slack workspace, `jfp-digital.slack.com`
+  (`node tools/home.mjs slack` says whether this machine's agents reach it). With the Slack tools, search Slack for
+  context the code does not hold (why a change was made, what a thread decided, who owns something) before asking the
+  developer. Post, react or send only when the developer asks.
+
 ## Changing another repo
 
 1. Read that repo's `AGENTS.md` or `CLAUDE.md` first. Its rules beat anything written here.
@@ -28,7 +41,10 @@ A task inside a single repo runs better from an agent started in that repo: say 
   Optional map fields: `map` (the repo's own context map, a path inside it), `terms` (org words that mean this
   repo, each owned by one repo) and `uses` (`{ repo, how }`: repos whose changes can break this one). Record only
   links you found in the code; each repo's own map stays the source for what is inside it.
-  `node tools/home.mjs check` compares it with the org on GitHub.
+  `node tools/home.mjs check` compares it with the org on GitHub, and checks `people.json`.
+- `people.json` is shared too: `{ name, github: [logins], slack?: { id, handle? } }`, one person per line, sorted by
+  name, changed by pull request (`home.mjs me` writes the developer's own). Record a GitHub login or Slack id only when
+  you are sure whose it is.
 - `.home/` and `.claude/settings.local.json` belong to one developer on one machine and are gitignored. Machine
   paths, tokens and thread links stay out of every committed file.
   `home.mjs` keeps them in the main checkout, so every worktree of this repo shares one profile.

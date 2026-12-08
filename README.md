@@ -20,6 +20,10 @@ they are written once.
    - whether an agent should change a repo in a new git worktree or on a branch in the clone;
    - which coding agents you use.
 
+   Then it offers to connect your agents to the JFP Slack, `jfp-digital.slack.com` (Claude Code and Cursor; you sign
+   in with your own Slack account) and opens a pull request adding you to `people.json`, which maps GitHub logins to
+   Slack members.
+
    An agent without skill support can follow `.agents/skills/setup-jfp-home/SKILL.md` directly.
 
 Your answers go in `.home/me.json`, which is gitignored: nothing about your machine is committed. With Claude Code
@@ -33,6 +37,8 @@ node tools/home.mjs repos        # your repos: path, branch state, how to change
 node tools/home.mjs catalog      # every live JesusFilm repo, by area
 node tools/home.mjs add lantern  # add a repo to your profile; `drop` removes one
 node tools/home.mjs clone        # clone the repos in your profile that are missing
+node tools/home.mjs who tanflem  # someone's GitHub logins and Slack id, by login, Slack id, @handle or name
+node tools/home.mjs slack        # whether your agents reach Slack; --connect adds it
 ```
 
 Start an agent here for work that spans repos. For work inside one repo, start it in that repo.
@@ -42,7 +48,8 @@ Start an agent here for work that spans repos. For work inside one repo, start i
 | Here, shared, changed by pull request | In each repo | On your machine only |
 |---|---|---|
 | `repos.json`, the catalogue | Its own `AGENTS.md`, build and test commands | `.home/me.json`, your profile |
-| `AGENTS.md`, the rules for cross-repo work | Its code, issues and pull requests | `.claude/settings.local.json` |
+| `people.json`, GitHub logins to Slack members | Its code, issues and pull requests | `.claude/settings.local.json` |
+| `AGENTS.md`, the rules for cross-repo work | | Your agents' Slack sign-in, in each agent's own config |
 | Skills every repo would otherwise copy | Skills only that repo needs | |
 
 ## Keeping the catalogue current
