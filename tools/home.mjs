@@ -15,6 +15,8 @@ const LIVE_COMMITS = 5
 const LIVE_DAYS = 90
 
 export const SLACK_MCP = 'https://mcp.slack.com/mcp'
+// The JFP Slack workspace: the one to pick when Slack's sign-in page asks.
+export const SLACK_WORKSPACE = 'jfp-digital.slack.com'
 // Slack's MCP server has no dynamic client registration: an agent signs in through a Slack app Slack publishes for it.
 // Claude Code: docs.slack.dev/ai/slack-mcp-server/connect-to-claude. Cursor: .cursor-mcp.json in slackapi/slack-skills-plugin.
 // Slack publishes none for Codex (its plugin ships skills only there), so `slack` reports Codex and connects nothing.
@@ -611,9 +613,9 @@ function slackAgent(agent, connect) {
     if (!found) return row(null, null, `Connect: ${SELF} slack --connect`)
     const next = {
       connected: null,
-      login: `Sign in, in a terminal: claude mcp login "${found.name}" (it opens the browser; add --no-browser over SSH), or /mcp in Claude Code. Sessions started before this see Slack after a restart.`,
+      login: `Sign in, in a terminal: claude mcp login "${found.name}" (it opens the browser; add --no-browser over SSH), or /mcp in Claude Code. Pick ${SLACK_WORKSPACE}. Sessions started before this see Slack after a restart.`,
       approval: 'Approve it: /mcp in Claude Code.',
-      failed: `Check it: claude mcp get "${found.name}". A Slack admin may still have to approve the Claude app for MCP.`,
+      failed: `Check it: claude mcp get "${found.name}". A ${SLACK_WORKSPACE} admin may still have to approve the Claude app for MCP.`,
     }[found.state]
     return row(found.state, found.name, next, added)
   }
@@ -633,7 +635,7 @@ function slackAgent(agent, connect) {
     const cli = ['cursor-agent', 'agent'].find((cmd) => run(cmd, ['--version']) !== null)
     const line = cli && run(cli, ['mcp', 'list'], MAIN, 60_000)?.split('\n').find((text) => text.startsWith(`${name}:`))
     const state = line ? slackState(line.slice(name.length + 1)) : 'unknown'
-    const signIn = `Sign in: ${cli ?? 'cursor-agent'} mcp login ${name}, or in Cursor: Settings, MCP, ${name}, Connect. Approve the server when Cursor asks.`
+    const signIn = `Sign in: ${cli ?? 'cursor-agent'} mcp login ${name}, or in Cursor: Settings, MCP, ${name}, Connect. Pick ${SLACK_WORKSPACE}, and approve the server when Cursor asks.`
     return row(state, name, state === 'connected' ? null : signIn, added)
   }
 

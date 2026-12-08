@@ -53,9 +53,9 @@ and 8. One who only wants Slack connected, or their people.json entry added or c
 6. **Slack.** Run `node tools/home.mjs slack`. For each agent in the profile it says whether that agent reaches Slack's
    MCP server: a server the developer added, Slack's own Claude Code plugin and the claude.ai Slack connector all count.
    Slack tools (`slack_search_public`, `slack_read_user_profile`...) that already work in this session count too. When
-   every agent is `connected`, say so and go to step 7. Otherwise ask whether to connect their agents to the JesusFilm
-   Slack, so agents can search and read threads and channels while they work. Skipping is fine: this step runs on its
-   own later. On yes:
+   every agent is `connected`, say so and go to step 7. Otherwise ask whether to connect their agents to the JFP Slack
+   workspace, `jfp-digital.slack.com`, so agents can search and read threads and channels while they work. Skipping is
+   fine: this step runs on its own later. On yes:
    - Run `node tools/home.mjs slack --connect`. It adds Slack's server (`https://mcp.slack.com/mcp`) to each agent's
      user config, so it loads in every repo they start an agent in: `claude mcp add --scope user` for Claude Code, an
      entry in `~/.cursor/mcp.json` for Cursor. Nothing is committed and no token is shared: each developer signs in
@@ -65,12 +65,12 @@ and 8. One who only wants Slack connected, or their people.json entry added or c
      run without a terminal, so run it yourself in the background under one: `script -qfc "claude mcp login slack"
      /dev/null` (macOS: `script -q /dev/null claude mcp login slack`). It opens the browser and waits on
      `localhost:3118`; read the sign-in link from its output and show it to the developer in full, in case the browser
-     did not open. Tell them to pick the JesusFilm workspace and Allow, and wait for the command to exit. Over SSH the
+     did not open. Tell them to pick the jfp-digital workspace and Allow, and wait for the command to exit. Over SSH the
      callback cannot reach the remote machine: the developer runs `claude mcp login slack --no-browser` in their own
      terminal instead, opens the link, and pastes back the address the browser ends on. Cursor: they run
      `cursor-agent mcp login slack`, or in Cursor open Settings, MCP, `slack`, Connect, and approve the server when
      Cursor asks.
-   - When Slack refuses the sign-in because the app is not approved, a JesusFilm Slack admin has to approve the Claude
+   - When Slack refuses the sign-in because the app is not approved, a jfp-digital Slack admin has to approve the Claude
      or Cursor app for MCP: tell the developer, and go on to step 7.
    - Run `node tools/home.mjs slack` again. Done when each agent they wanted connected says `connected`. Tell them a
      session started before the sign-in, this one included, sees the Slack tools after a restart.

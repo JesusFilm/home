@@ -20,8 +20,9 @@ they are written once.
    - whether an agent should change a repo in a new git worktree or on a branch in the clone;
    - which coding agents you use.
 
-   Then it offers to connect your agents to the JesusFilm Slack (Claude Code and Cursor; you sign in with your own
-   Slack account) and opens a pull request adding you to `people.json`, which maps GitHub logins to Slack members.
+   Then it offers to connect your agents to the JFP Slack, `jfp-digital.slack.com` (Claude Code and Cursor; you sign
+   in with your own Slack account) and opens a pull request adding you to `people.json`, which maps GitHub logins to
+   Slack members.
 
    An agent without skill support can follow `.agents/skills/setup-jfp-home/SKILL.md` directly.
 

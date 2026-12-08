@@ -21,10 +21,10 @@ share. Start here for work that spans repos, or to find which repo something liv
   of someone named in Slack (`gh search prs --author <login>` for each login), and to say whose a bot's pull request
   is. Someone missing: find them (`slack_search_users`, `gh api users/<login>`), confirm with the developer, and add
   them by pull request; setup adds each developer's own entry.
-- Setup connects each developer's agents to the JesusFilm Slack (`node tools/home.mjs slack` says whether this
-  machine's agents reach it). With the Slack tools, search Slack for context the code does not hold (why a change was
-  made, what a thread decided, who owns something) before asking the developer. Post, react or send only when the
-  developer asks.
+- Setup connects each developer's agents to the JFP Slack workspace, `jfp-digital.slack.com`
+  (`node tools/home.mjs slack` says whether this machine's agents reach it). With the Slack tools, search Slack for
+  context the code does not hold (why a change was made, what a thread decided, who owns something) before asking the
+  developer. Post, react or send only when the developer asks.
 
 ## Changing another repo
 
