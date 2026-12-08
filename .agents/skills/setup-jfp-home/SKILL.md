@@ -78,11 +78,12 @@ and 8. One who only wants Slack connected, or their people.json entry added or c
 7. **People.** `people.json` (shared, committed) maps each developer's GitHub logins to their Slack member id, so
    agents can turn a pull request's author into a Slack mention and back. `node tools/home.mjs who <login>` shows
    their entry, if any. Gather:
-   - Their Slack member id (`U...`). With Slack tools in this session, call `slack_read_user_profile` without a user
-     id: it returns the signed-in user's own profile. If it insists on an id, find them with `slack_search_users` by
-     name and confirm the match with them. Without Slack tools, ask for it: in Slack, their profile, the ⋮ menu, Copy
-     member ID. A developer who has neither can skip the id; their entry then holds GitHub alone.
-   - Their Slack handle (display name), when they want it recorded.
+   - Their Slack member id (`U...`). With Slack tools in this session, call `slack_read_user_profile` with no user id
+     and `response_format: "detailed"`: it returns the signed-in user's own profile, whose `User ID` is the id and
+     `Username` the handle (the concise format leaves both out). Without Slack tools, ask for it: in Slack, their
+     profile, the ⋮ menu, Copy member ID. A developer who has neither can skip the id; their entry then holds GitHub
+     alone.
+   - Their Slack handle (`Username` above), when they want it recorded.
    - Any other GitHub account whose pull requests count as theirs: a bot or agent account (`siyang-bot`,
      `siyang-app[bot]`).
 
