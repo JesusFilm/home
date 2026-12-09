@@ -181,6 +181,12 @@
       {"repo": "tandem-network", "how": "deploy.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
     ]
   },
+  {
+    "name": "tandem-tv-controller",
+    "area": "product",
+    "about": "Tandem office LG display: a NUC Chromium kiosk rotating the Tandem ministry slideshow, with webcam gestures, HDMI-CEC power and NUC release updates. Forked from office-tv-controller in 2026-12.",
+    "terms": ["Tandem LG kiosk", "Tandem TV", "ministry slideshow"]
+  },
 
   {
     "name": "jesusfactorfiction.com",
@@ -231,6 +237,24 @@
     "area": "site",
     "about": "Inspirational Films website.",
     "terms": ["Inspirational Films"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "jesusfilm-2023",
+    "area": "site",
+    "about": "The jesusfilm.org WordPress block theme on WordPress VIP (2023–2025, by CloudCatch), with the megamenu blocks; everything on jesusfilm.org outside the paths the JF Proxy sends elsewhere (/watch, /journeys...).",
+    "terms": ["WordPress VIP", "cru-www-jesusfilm-org"],
+    "uses": [
+      {"repo": "jesusfilm-megamenu-blocks", "how": "resources/js/index.js drives the plugin's window.megamenuBlocks controller and .wp-block-megamenu__items for the site header."}
+    ]
+  },
+  {
+    "name": "jesusfilm-megamenu-blocks",
+    "area": "site",
+    "about": "Gutenberg mega-menu blocks plugin for the jesusfilm.org header (2023), live with the jesusfilm-2023 theme.",
+    "terms": ["Megamenu Blocks"],
     "uses": [
       {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
     ]
@@ -317,6 +341,15 @@
     "area": "media",
     "about": "Static Google Cast receiver and shared images.",
     "terms": ["Cast receiver", "cast.jesusfilm.org"]
+  },
+  {
+    "name": "arclight-event-tracker",
+    "area": "media",
+    "about": "Objective-C iOS library that logs Arclight video play and share events to analytics.arclight.org (2014–, formerly eventtracker-ios), shipped through CocoaPods trunk and SPM.",
+    "terms": ["Arclight Event Tracker", "eventtracker-ios"],
+    "uses": [
+      {"repo": "arclight-analytics", "how": "Pod/Classes/EventTracker.m posts to analytics.arclight.org /VideoPlayEvent/ and /ShareEvent/, which arclight-analytics serves; changing those routes breaks the iOS apps that track with it."}
+    ]
   },
 
   {
@@ -454,6 +487,495 @@
     "uses": [
       {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
       {"repo": "tandem-network", "how": "ci.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
+    ]
+  },
+  {
+    "name": "team-onboarding",
+    "area": "engineering",
+    "about": "New-teammate onboarding: the welcome issue, five reusable step templates and the shared Welcome to the team! project.",
+    "terms": ["Welcome to the team", "welcome issue", "onboarding-run"],
+    "uses": [
+      {"repo": "core", "how": "steps/04-development-environment.md repeats core's dev-container and app setup commands (pinned in SOURCES.md); change them together."},
+      {"repo": "forge", "how": "steps/04-development-environment.md repeats forge's dev-container, fetch-secrets and dev commands (pinned in SOURCES.md)."}
+    ]
+  },
+  {
+    "name": "ios-signing-credentials",
+    "area": "engineering",
+    "about": "fastlane match repo: the encrypted iOS development certificate and provisioning profile for the Jesus Film iOS app (com.InspirationalFilms.JesusFilm).",
+    "terms": ["fastlane match"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+
+  {
+    "name": "api",
+    "area": "platform",
+    "status": "legacy",
+    "about": "Arclight API behind api.arclight.org (2013–2024): v1 calls and test harness, the v2 REST media-components API, GraphQL and the embed player, in Symfony PHP over the MMDB MySQL database with Sphinx/Elasticsearch search.",
+    "replacedBy": {"repo": "core", "how": "apps/arclight (2024) serves the same /v2 routes (media-components, media-languages, media-countries, taxonomies...), videoPlayerUrl and the arc.gt short links; API keys moved to ArclightApiKey in libs/prisma/media."},
+    "terms": ["Arclight PHP API", "Arclight test harness"],
+    "uses": [
+      {"repo": "mmdbbundle", "how": "A copy of MMDBBundle lives in src-bundle/Arclight/MMDBBundle (8 files differ from mmdbbundle)."},
+      {"repo": "yourls", "how": "composer.json autoloads ../yourls/includes/load-yourls.php; RedirectManager and ApiManager call yourls_* for arc.gt short URLs."}
+    ]
+  },
+  {
+    "name": "admin",
+    "area": "platform",
+    "status": "legacy",
+    "about": "Arclight Admin at admin.arclight.org (2013–2021): Sonata Admin on Symfony 4.4 PHP for MMDB languages, countries, collections, box art, media metadata, API keys and partner submissions, signed in through TheKey.",
+    "replacedBy": {"repo": "core", "how": "apps/videos-admin curates videos and language reference data; API keys are the ArclightApiKey model in api-media, with no admin screen."},
+    "terms": ["Arclight Admin"],
+    "uses": [
+      {"repo": "mmdbbundle", "how": "An older copy of MMDBBundle lives in src-bundle/Arclight/MMDBBundle."},
+      {"repo": "userbundle", "how": "src-bundle/Application/Sonata/UserBundle is an extended copy of userbundle."}
+    ]
+  },
+  {
+    "name": "mmdbbundle",
+    "area": "platform",
+    "status": "legacy",
+    "about": "MMDBBundle (2013–2024): the Symfony bundle api, import and admin each copied in: Doctrine entities for the MMDB MySQL media database, OVP clients (Brightcove, Limelight, Ooyala, AWS) and dated database scripts.",
+    "replacedBy": {"repo": "core", "how": "libs/prisma/media models the media catalogue (videos, variants, languages, API keys) the MMDB entities modelled."},
+    "terms": ["MMDB", "MMDBBundle"],
+    "uses": [
+      {"repo": "yourls", "how": "php/misc/YourlsUtils.php and php/ovp/AbstractOvpService.php call yourls_* functions."}
+    ]
+  },
+  {
+    "name": "mmdbentities",
+    "area": "platform",
+    "status": "legacy",
+    "about": "MMDB entities experiment (2013): a Symfony 2.2 skeleton with Doctrine entities generated, with foreign keys, from the MMDB schema; an early precursor of mmdbbundle."
+  },
+  {
+    "name": "userbundle",
+    "area": "platform",
+    "status": "legacy",
+    "about": "Arclight's Sonata UserBundle (2013): User and Group entities extending SonataUserBundle for the Arclight admin, which carries a later copy."
+  },
+  {
+    "name": "arclight-symfony2",
+    "area": "platform",
+    "status": "legacy",
+    "about": "Arclight Symfony2 prototype (2012–2013): how to move the original Arclight PHP to Symfony2, with a getTitles handler, the test harness and one admin form; superseded by api and admin."
+  },
+  {
+    "name": "arclight-upgrades",
+    "area": "platform",
+    "status": "legacy",
+    "about": "Arclight upgrade scaffolds (2020) for moving api, admin and import to Symfony 4.4 and 5.1: structure, composer and config, with source copied in from the upgrades-2020 branches.",
+    "uses": [
+      {"repo": "api", "how": "README: copy src/Arclight/ApiBundle from api into api4.4 and api5."},
+      {"repo": "mmdbbundle", "how": "README: copy MMDBBundle into src-bundle/Arclight/MMDBBundle."}
+    ]
+  },
+  {
+    "name": "yourls",
+    "area": "platform",
+    "status": "legacy",
+    "about": "YOURLS 1.7 short-URL server for arc.gt (2013–2023), PHP over MySQL, patched for 302s and apiSessionId logging, and loaded as a library by the Arclight api and import.",
+    "replacedBy": {"repo": "core", "how": "apps/arclight/src/app/[keyword]/route.ts resolves arc.gt short links through shortLinkByPath."},
+    "terms": ["YOURLS"]
+  },
+  {
+    "name": "couchbase-migrator",
+    "area": "platform",
+    "status": "legacy",
+    "about": "One-off TypeScript/Prisma CLI that moved the legacy Couchbase JFM user profiles and playlists into core's users and media databases, checked against Okta and Firebase (2025–2026, archived).",
+    "terms": ["Couchbase"],
+    "uses": [
+      {"repo": "core", "how": "Its prisma/api-users and prisma/api-media schemas are pulled from core's databases, and the ingest commands write users and Playlist rows into them."}
+    ]
+  },
+
+  {
+    "name": "jesus-film-android-common",
+    "area": "product",
+    "status": "legacy",
+    "about": "Shared Android library for the Jesus Film Media app (2013–2017): downloader, HTTP client with key pinning, reading-language switcher, layouts, Crashlytics, Flurry and Parse.",
+    "terms": ["com.jesusfilmmedia.common"]
+  },
+  {
+    "name": "castcompanionlibrary-android",
+    "area": "product",
+    "status": "legacy",
+    "about": "Google's CastCompanionLibrary-android with Chromecast tweaks for the Jesus Film Media Android app (2014–2016); the changes are on the jfm and jfm_v2.8 branches.",
+    "terms": ["CastCompanionLibrary"]
+  },
+  {
+    "name": "jesus-film-ios-common",
+    "area": "product",
+    "status": "legacy",
+    "about": "JFMCommon CocoaPod (2014): shared Objective-C for Jesus Film Media iOS apps: HTTP request handler, Core Data context manager, image cache, logger.",
+    "terms": ["JFMCommon"]
+  },
+  {
+    "name": "jesus-film-appcelerator",
+    "area": "product",
+    "status": "legacy",
+    "about": "Appcelerator Titanium proof-of-concept Jesus Film Media app, JFM-POC (2014), with Titanium downloader and locale modules and examples.",
+    "terms": ["JFM-POC", "JFP-POC"],
+    "uses": [
+      {"repo": "core", "how": "JFM-POC calls the Arclight v2 media-components API, whose routes core's apps/arclight serves now."}
+    ]
+  },
+  {
+    "name": "jesus-film-xamarin",
+    "area": "product",
+    "status": "legacy",
+    "about": "Xamarin.Forms proof-of-concept Jesus Film Media app for iOS and Android (2014): media-component browsing, player, downloads.",
+    "terms": ["Xamarin POC"],
+    "uses": [
+      {"repo": "core", "how": "JesusFilmMedia.Shared/Repositories/Repository.cs reads the Arclight v2 API, served by core's apps/arclight now."},
+      {"repo": "arclight-analytics", "how": "The EventTracker project binds the Android eventtracker.jar, which posts to analytics.arclight.org."}
+    ]
+  },
+  {
+    "name": "tabletministry",
+    "area": "product",
+    "status": "legacy",
+    "about": "Android kiosk app for a Cru tablet ministry (2016): opens a WebView on HTML from the SD card at boot.",
+    "terms": ["tablet ministry"]
+  },
+  {
+    "name": "dop",
+    "area": "product",
+    "status": "legacy",
+    "about": "Day of Prayer: mobile-first room-handoff and guided-prayer app for one in-person gathering, Next.js, Prisma/Postgres, Railway (2026, archived).",
+    "terms": ["Day of Prayer", "DOP"]
+  },
+  {
+    "name": "jesusfilm-ai-corpus",
+    "area": "product",
+    "status": "legacy",
+    "about": "Release-only repo meant for jesusfilm-ai's SQLite corpus snapshots (2026); it never published a release.",
+    "replacedBy": {"repo": "jesusfilm-ai", "how": "packages/corpus took this repo in, and apps/api/scripts/restore-corpus.js restores snapshots from any release URL (CORPUS_RESTORE_URL)."}
+  },
+  {
+    "name": "nextsteps-oembed",
+    "area": "product",
+    "status": "legacy",
+    "about": "WordPress plugin that embeds NextSteps journeys by URL through oEmbed (2024).",
+    "terms": ["NextSteps oEmbed"],
+    "uses": [
+      {"repo": "core", "how": "nextsteps-oembed.php registers your.nextstep.is journey URLs against your.nextstep.is/api/oembed, served by core's apps/journeys/pages/api/oembed.ts."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "things-above-backend",
+    "area": "product",
+    "status": "legacy",
+    "about": "Things Above prayer-journal app API and Livewire admin (2023–2024): Laravel 10, MySQL, Sanctum.",
+    "terms": ["Things Above API", "thingsabove.io"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "things-above-frontend",
+    "area": "product",
+    "status": "legacy",
+    "about": "Things Above prayer-journal and social app (feed, groups, events, playlists), Flutter for iOS and Android (2023–2024).",
+    "terms": ["Things Above"],
+    "uses": [
+      {"repo": "things-above-backend", "how": "android/app/build.gradle and ios/Runner/Info.plist point the app at the thingsabove.io /api/v1 API things-above-backend serves."},
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "asset-manager",
+    "area": "product",
+    "status": "legacy",
+    "about": "Design-only Tech Budget Tracker (2026-08): glossary, ADRs and MVP plan for a Next.js/Postgres rewrite of asset-management; never built.",
+    "map": "CONTEXT.md",
+    "terms": ["Tech Budget Tracker"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "jfmreact",
+    "area": "product",
+    "status": "legacy",
+    "about": "Prototype 'JFM APP' (2015), never launched: Meteor and React 0.14 for browsing films, with profiles, a dashboard and Stripe donations.",
+    "terms": ["JFM APP"],
+    "uses": [
+      {"repo": "core", "how": "app/schemas and app/publications fetch Arclight v2 media-components, media-languages and osisBibleBooks, served by core's apps/arclight now."}
+    ]
+  },
+
+  {
+    "name": "jesus-film-www",
+    "area": "site",
+    "status": "legacy",
+    "about": "Earlier jesusfilm.org WordPress theme (2022–2023): a Genesis child theme on WordPress VIP.",
+    "replacedBy": {"repo": "jesusfilm-2023", "how": "Same 'Default theme for jesusfilm.org' and the same VIP destination (cru-www-jesusfilm-org); jesusfilm.org serves themes/jesusfilm-2023 now."},
+    "terms": ["Genesis theme"]
+  },
+  {
+    "name": "jesus-film-web",
+    "area": "site",
+    "status": "legacy",
+    "about": "jesusfilmmedia.org on CodeIgniter 2 PHP (2012–2014), from HiDef's Beanstalk site, over the Arclight API and Brightcove.",
+    "replacedBy": {"repo": "forge", "how": "jesusfilmmedia.org redirects to jesusfilm.org/watch, which is Watch."},
+    "uses": [
+      {"repo": "core", "how": "application/config/jesusfilmapi.php points at api.arclight.org, served by core's apps/arclight now."}
+    ]
+  },
+  {
+    "name": "jesus-film-web-2",
+    "area": "site",
+    "status": "legacy",
+    "about": "WordPress 3.9 rebuild of jesusfilmmedia.org (2014) on the Thesis theme, with an arclight-integrator plugin and an early language map.",
+    "replacedBy": {"repo": "forge", "how": "jesusfilmmedia.org redirects to jesusfilm.org/watch, which is Watch."},
+    "terms": ["Arclight Integrator"],
+    "uses": [
+      {"repo": "core", "how": "wp-content/plugins/arclight-integrator calls api.arclight.org, served by core's apps/arclight now."}
+    ]
+  },
+  {
+    "name": "jfm-clone",
+    "area": "site",
+    "status": "legacy",
+    "about": "Duplicator snapshot of the jesusfilmmedia.org WordPress site (2014): installer.php and a Git LFS zip; superseded by jfm-web.",
+    "replacedBy": {"repo": "forge", "how": "jesusfilmmedia.org redirects to jesusfilm.org/watch, which is Watch."}
+  },
+  {
+    "name": "jfm-web",
+    "area": "site",
+    "status": "legacy",
+    "about": "File-based WordPress 4.1 install of jesusfilmmedia.org (2015), replacing the Duplicator model; bundles the video-retrieval and language-map plugins.",
+    "replacedBy": {"repo": "forge", "how": "jesusfilmmedia.org redirects to jesusfilm.org/watch, which is Watch."},
+    "uses": [
+      {"repo": "core", "how": "Its video-retrieval and language-map plugins call the Arclight v2 API (api.arclight.org), served by core's apps/arclight now."}
+    ]
+  },
+  {
+    "name": "jfm-xtheme",
+    "area": "site",
+    "status": "legacy",
+    "about": "Last jesusfilmmedia.org WordPress build (2015): an X-theme child theme, Revolution Slider and Duplicator snapshots, with the JFM video-retrieval and language-map plugins.",
+    "replacedBy": {"repo": "forge", "how": "jesusfilmmedia.org redirects to jesusfilm.org/watch, which is Watch."},
+    "terms": ["jesusfilmmedia.org", "Jesus Film Media"],
+    "uses": [
+      {"repo": "jfm-video-retrieval-plugin", "how": "README symlinks it into wp-content/plugins/video-retrieval."},
+      {"repo": "jfm-language-map-plugin", "how": "README symlinks it into wp-content/plugins/language-map-interface."}
+    ]
+  },
+  {
+    "name": "jfm-language-map-plugin",
+    "area": "site",
+    "status": "legacy",
+    "about": "WordPress plugin for jesusfilmmedia.org (2015): a world map of how many languages each country has films in.",
+    "terms": ["JFM Language Map"],
+    "uses": [
+      {"repo": "core", "how": "jfm-languages-map.php calls the Arclight v2 media-countries route, served by core's apps/arclight now."}
+    ]
+  },
+  {
+    "name": "jfm-video-retrieval-plugin",
+    "area": "site",
+    "status": "legacy",
+    "about": "WordPress plugin for jesusfilmmedia.org (2015–2016): browse, play and download JESUS film videos by language, with me2 engagement tracking.",
+    "terms": ["JFM Video Retrieval"],
+    "uses": [
+      {"repo": "core", "how": "Calls the Arclight v2 media-components, media-languages, media-component-links and taxonomies routes, served by core's apps/arclight now."}
+    ]
+  },
+
+  {
+    "name": "import",
+    "area": "media",
+    "status": "legacy",
+    "about": "Arclight Import (2013–2024): Symfony PHP console commands loading media into MMDB: partner and S3 ingest, Brightcove/OVP renditions, subtitles, audio previews, Crowdin strings, arc.gt short URLs, YouTube and Facebook uploads.",
+    "replacedBy": {"repo": "core", "how": "apps/video-importer ingests variants, subtitles and audio previews into the media API; apis/api-media/src/workers/crowdin does the Crowdin strings."},
+    "terms": ["Arclight Import"],
+    "uses": [
+      {"repo": "mmdbbundle", "how": "A copy of MMDBBundle lives in src-bundle/Arclight/MMDBBundle."},
+      {"repo": "yourls", "how": "composer.json autoloads ../yourls/includes/load-yourls.php; GenerateShortUrlsCommand calls yourls_*."}
+    ]
+  },
+  {
+    "name": "translation",
+    "area": "media",
+    "status": "legacy",
+    "about": "Arclight translation round-trip (2015–2017): a Python script turning MMDB CSV exports (titles, descriptions, Bible books, study questions) into CrowdIn templates and mapping translations back by language id.",
+    "replacedBy": {"repo": "core", "how": "apis/api-media/src/workers/crowdin/importers handles the same sets: bibleBooks, studyQuestions, videoTitles, videoDescriptions."}
+  },
+  {
+    "name": "jfm_data_warehouse",
+    "area": "media",
+    "status": "legacy",
+    "about": "The JFM BI data warehouse on AWS Redshift (2014–2021): Pentaho ETL, the PHP Engagement Tracker and query service, table DDL and docs. Start with Doc/General/EtlTheoryOfOperation.docx.",
+    "replacedBy": {"repo": "arclight-analytics", "how": "Serves the Tracker's routes at analytics.arclight.org (VideoPlayEvent, ShareEvent, query...) on Cloud Run, keeps the PHP as reference/legacy-php, and writes the me2_* tables to BigQuery; arclight-data-transfer copied the Redshift tables over."},
+    "terms": ["JFM data warehouse", "JFM BI", "Engagement Tracker", "ME2", "Pentaho ETL"],
+    "uses": [
+      {"repo": "core", "how": "Dev/Tracker query endpoints check API keys against api.arclight.org, which core's apps/arclight serves now."}
+    ]
+  },
+  {
+    "name": "historical_pentahoetl",
+    "area": "media",
+    "status": "legacy",
+    "about": "First JFM BI Pentaho ETL (2014–2016): Arclight API logs, Google Analytics, YouTube and AppFigures into Redshift; superseded by jfm_data_warehouse.",
+    "replacedBy": {"repo": "jfm_data_warehouse", "how": "README: use JFM_Data_Warehouse instead; the later ETL is in its Dev/PentahoEtl."},
+    "uses": [
+      {"repo": "historical_redshiftddl", "how": "Pentaho/EtlProgram jobs insert into the Redshift schemas defined there."}
+    ]
+  },
+  {
+    "name": "historical_redshiftddl",
+    "area": "media",
+    "status": "legacy",
+    "about": "First DDL for the JFM BI Redshift warehouse (2014–2016): schemas, migrations, users, date and country lookups; superseded by jfm_data_warehouse.",
+    "replacedBy": {"repo": "jfm_data_warehouse", "how": "README: use JFM_Data_Warehouse instead; the table definitions are in its Dev/Database/TableDef."}
+  },
+  {
+    "name": "historical_media-engagement-service",
+    "area": "media",
+    "status": "legacy",
+    "about": "First PHP Media Engagement web service on Elastic Beanstalk (2014–2016), recording video play and share events into Redshift; superseded by the Tracker in jfm_data_warehouse.",
+    "replacedBy": {"repo": "arclight-analytics", "how": "Serves the same VideoPlayEvent, ShareEvent and query routes and me2_event/me2_custom tables, on Cloud Run, Pub/Sub and BigQuery."},
+    "terms": ["Media Engagement Service"],
+    "uses": [
+      {"repo": "historical_redshiftddl", "how": "VideoPlayEvent/index.php inserts into jfp_stage.me2_event and me2_custom, defined there."},
+      {"repo": "core", "how": "The query endpoints check API keys against api.arclight.org, served by core's apps/arclight now."}
+    ]
+  },
+  {
+    "name": "bi_documentation",
+    "area": "media",
+    "status": "legacy",
+    "about": "Docs for the JFM BI system (2014–2015): component and data-flow diagrams, data dictionaries, the ME2 ERD, MicroStrategy notes. Mostly .graffle, .docx and .pdf.",
+    "terms": ["MicroStrategy"]
+  },
+  {
+    "name": "artwork-archive",
+    "area": "media",
+    "status": "legacy",
+    "about": "Source artwork (PSD, PNG) for Arclight media components with an ImageMagick build of the videoStill, thumbnail and mobileCinematic variants (2014–2015); 2 GB, moved to GitLab (JesusFilmMedia/artwork-arclight).",
+    "replacedBy": {"repo": "core", "how": "api-media serves the same image variants (videoStill, thumbnail, mobileCinematic*) from Cloudflare Images (apis/api-media/src/schema/cloudflare/image)."},
+    "terms": ["mobileCinematic"]
+  },
+  {
+    "name": "jf-film-library",
+    "area": "media",
+    "status": "legacy",
+    "about": "LibraryBox offline Wi-Fi film library on a TP-Link MR3040 router (2016): a JESUS Film 'Watch Now' skin with download stats, plus the videos and texts. Mostly binary.",
+    "terms": ["LibraryBox"]
+  },
+  {
+    "name": "world-youth-day",
+    "area": "media",
+    "status": "legacy",
+    "about": "The jf-film-library LibraryBox skin re-packed without its media (2016-06), for World Youth Day."
+  },
+  {
+    "name": "cru-17-experience",
+    "area": "media",
+    "status": "legacy",
+    "about": "Cru17 conference green-screen tent (2018): a PHP cron worker uploads recorded clips to YouTube and emails visitors the link.",
+    "terms": ["Cru17"]
+  },
+
+  {
+    "name": "jesusfilm-rag",
+    "area": "agents",
+    "status": "legacy",
+    "about": "Biblically aligned RAG retrieval service: Postgres/pgvector, an HTTP /v1 API and a planned MCP adapter (2026, archived), ported from jesusfilm-ai's RAG.",
+    "replacedBy": {"repo": "forge", "how": "apps/rag in forge is the home of the RAG service migrated from here (its README and this repo's notice say so)."},
+    "terms": ["jesusfilm-rag"]
+  },
+  {
+    "name": "slack-feature-bot",
+    "area": "agents",
+    "status": "legacy",
+    "about": "Slack bot that spots feature requests, collects them through a /feature modal and syncs them with Linear tickets (2026-05); the feature-request sibling of slack-bug-bot.",
+    "terms": ["Feature Bot"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+
+  {
+    "name": "arclight-cf-deploy",
+    "area": "engineering",
+    "status": "legacy",
+    "about": "Arclight AWS CloudFormation deploy (2017–2018): ELB, autoscaled web tier, Aurora, memcache and a Sphinx search tier, with boot scripts putting api and YOURLS onto api.arclight.org and arc.gt.",
+    "uses": [
+      {"repo": "api", "how": "arclight-deploy.sh clones api and runs its app/console."},
+      {"repo": "yourls", "how": "arclight-deploy.sh clones yourls (branch v1.7) and serves it on arc.gt."}
+    ]
+  },
+  {
+    "name": "selenium_tests",
+    "area": "engineering",
+    "status": "legacy",
+    "about": "Arclight API Selenium tests (2013): Java/Maven HtmlUnit tests that sign in to the API test harness through TheKey and check v1 JSON results.",
+    "uses": [
+      {"repo": "api", "how": "HarnessTester.java drives the api's /harness pages and JSON endpoints."}
+    ]
+  },
+  {
+    "name": "jesus-film-ios-pods",
+    "area": "engineering",
+    "status": "legacy",
+    "about": "Private CocoaPods spec repo for Jesus Film Media iOS code (2014): JFMCommon podspecs 0.1.0–0.1.14.",
+    "uses": [
+      {"repo": "jesus-film-ios-common", "how": "Each JFMCommon podspec's source is the jesus-film-ios-common repo (old Bitbucket URL)."}
+    ]
+  },
+  {
+    "name": "arclight-cocoa-pods",
+    "area": "engineering",
+    "status": "legacy",
+    "about": "Private CocoaPods spec repo for Arclight iOS code (2014–2021): eventtracker-ios podspecs 1.8.2–1.10.02.",
+    "replacedBy": {"repo": "arclight-event-tracker", "how": "Since 1.20.0 the tracker publishes itself to CocoaPods trunk and SPM (release.yml), so no private spec repo is needed."}
+  },
+  {
+    "name": "react-prep",
+    "area": "engineering",
+    "status": "legacy",
+    "about": "Self-paced React onboarding guide for interns (2022–2025): setup, JavaScript katas, React and Next.js basics, and a TypeScript/MUI/Jest/Storybook timer app, preparing for work in core.",
+    "terms": ["internship pre-work"]
+  },
+  {
+    "name": "handbook",
+    "area": "engineering",
+    "status": "legacy",
+    "about": "Jesus Film Solutions Team handbook (2017–2021, archived): culture, how we work, career, rituals, internal systems.",
+    "replacedBy": {"repo": "core", "how": "apps/docs/docs/05-team, the Team Handbook, migrated it in 2022 (core #1042)."},
+    "terms": ["Solutions Team Handbook"]
+  },
+  {
+    "name": "engineering-exercises",
+    "area": "engineering",
+    "status": "legacy",
+    "about": "Facilitator-led engineering exercises: the 2026 AI Toolkit Course (AWS Parameter Store, S3, LLM APIs) with Terraform for cohort AWS resources.",
+    "terms": ["AI Toolkit Course"],
+    "uses": [
+      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."}
+    ]
+  },
+  {
+    "name": "jf-wp-packer",
+    "area": "engineering",
+    "status": "legacy",
+    "about": "Packer recipe for an Ubuntu nginx/PHP WordPress AMI running an Apollo Federation subgraph over WPGraphQL (2021 experiment).",
+    "terms": ["wp-subgraph-server"]
+  },
+  {
+    "name": "jf-wp-terraform",
+    "area": "engineering",
+    "status": "legacy",
+    "about": "Terraform for a 2021 AWS WordPress stack (VPC, RDS, EFS, autoscaling EC2) and an Apollo gateway federating it as the jf-wp subgraph of the ark-weave graph; an early federated-GraphQL experiment.",
+    "terms": ["ark-weave", "jf-wp subgraph"],
+    "uses": [
+      {"repo": "jf-wp-packer", "how": "asg_ami_image_id is the AMI jf-wp-packer builds; wplaunchconfig.tpl starts the /opt/wp-subgraph-server it installs."}
     ]
   }
 ]

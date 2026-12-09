@@ -34,7 +34,8 @@ them without asking per file.
 
 ```sh
 node tools/home.mjs repos        # your repos: path, branch state, how to change one
-node tools/home.mjs catalog      # every live JesusFilm repo, by area
+node tools/home.mjs catalog      # every live JesusFilm repo, by area; --legacy for older ones kept as reference
+node tools/home.mjs map MMDB     # which repo a term means, what it uses, what replaced it
 node tools/home.mjs add lantern  # add a repo to your profile; `drop` removes one
 node tools/home.mjs clone        # clone the repos in your profile that are missing
 node tools/home.mjs who tanflem  # someone's GitHub logins and Slack id, by login, Slack id, @handle or name
@@ -55,9 +56,13 @@ Start an agent here for work that spans repos. For work inside one repo, start i
 ## Keeping the catalogue current
 
 `repos.json` lists the repos with real activity: at least 5 commits on the default branch in the last 90 days when it
-was written. `node tools/home.mjs check` compares it with the org on GitHub and reports live repos that are missing,
-entries that were archived, and entries with no description. It exits 1 when the catalogue needs a change, so it can
-run as a scheduled check.
+was written. It also lists legacy repos, marked `"status": "legacy"`: older code that is no longer developed but is
+worth reading, such as the PHP Arclight API, the old jesusfilm.org sites and the first mobile apps. Each says when
+it was active and, when a successor is known, names it in `replacedBy`. Empty repos are left out.
+
+`node tools/home.mjs check` compares it with the org on GitHub and reports live repos that are missing, live entries
+that were archived, legacy entries that became active again, and entries with no description. It exits 1 when the
+catalogue needs a change, so it can run as a scheduled check.
 
 ## Development
 
