@@ -58,7 +58,7 @@ Start an agent here for work that spans repos. For work inside one repo, start i
 `repos.json` lists the repos with real activity: at least 5 commits on the default branch in the last 90 days when it
 was written. It also lists legacy repos, marked `"status": "legacy"`: older code that is no longer developed but is
 worth reading, such as the PHP Arclight API, the old jesusfilm.org sites and the first mobile apps. Each says when
-it was active and, in `replacedBy`, which repo does its job now. Empty repos are left out.
+it was active and, when a successor is known, names it in `replacedBy`. Empty repos are left out.
 
 `node tools/home.mjs check` compares it with the org on GitHub and reports live repos that are missing, live entries
 that were archived, legacy entries that became active again, and entries with no description. It exits 1 when the

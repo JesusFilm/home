@@ -523,10 +523,10 @@ function clone({ _: names }) {
 
 function catalogCommand({ flags }) {
   const catalog = loadCatalog()
-  if (flags.json) return console.log(JSON.stringify(catalog, null, 2))
-  const mine = loadProfile()?.repos ?? []
   const legacy = flags.legacy !== undefined
   const shown = catalog.filter((entry) => isLegacy(entry) === legacy)
+  if (flags.json) return console.log(JSON.stringify(shown, null, 2))
+  const mine = loadProfile()?.repos ?? []
   if (legacy) console.log(`Legacy ${ORG} repos: no longer developed, kept as reference. Read them; build in the repo that replaced them.\n`)
   for (const area of AREAS) {
     const rows = shown.filter((entry) => entry.area === area)
@@ -754,7 +754,8 @@ function check() {
 const HELP = `${SELF} <command>
 
   repos              Your repos: path, state, and how to change one. --json for data.
-  catalog            Every live ${ORG} repo by area. --legacy for the old ones kept as reference; --json for data.
+  catalog            Every live ${ORG} repo by area. --legacy for the old ones kept as reference; --json for data,
+                     with the same selection.
   map [term|repo]    Which repo a term means, what it uses and what uses it, what it replaced or what replaced it,
                      and its own context map.
   detect             What this machine and GitHub say you work in, as JSON. --root <dir> to look elsewhere.
