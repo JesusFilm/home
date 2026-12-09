@@ -2,7 +2,7 @@
   {"name": "Andries Smith", "github": ["ANDRI3S"], "slack": {"id": "U03HFBPBHP0"}},
   {"name": "Caleb Chen", "github": ["calebchennz"], "slack": {"id": "U0BMJMVSPJM"}},
   {"name": "David Jensen", "github": ["dkjensen"], "slack": {"id": "U04PE7H7TQQ"}},
-  {"name": "Edmond Shen", "github": ["edmonday"], "slack": {"id": "U03PML6H201"}},
+  {"name": "Edmond Shen", "github": ["edmonday"], "slack": {"id": "U03PML6H201", "handle": "edmond.shen"}},
   {"name": "Edouard Carvalho", "github": ["ceduth-jfp"], "slack": {"id": "U07RLSQ8TAL"}},
   {"name": "Ekkasit Samathimankong", "github": ["up-tandem"], "slack": {"id": "U094EP23546"}},
   {"name": "Jaco Brink", "github": ["jaco-brink"], "slack": {"id": "U094EP2TQES"}},
