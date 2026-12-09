@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   changeRecipe, claudeSlack, codexSlack, cursorSlackName, findInMap, findPeople, formatPeople, list, loginKey, mainCheckout,
-  mapProblems, mergeDirs, parseArgs, parseRemote, peopleProblems, repoPath, resolveNames, slackState, upsertPerson, usedBy,
+  mapProblems, mergeDirs, parseArgs, parseRemote, peopleProblems, replaces, repoPath, resolveNames, slackState, upsertPerson, usedBy,
   withCursorSlack, SLACK_MCP,
 } from './home.mjs'
 
@@ -65,6 +65,7 @@ const mapCatalog = [
   { name: 'core', about: 'GraphQL supergraph and the media API', map: 'GLOSSARY-MAP.md', terms: ['NextSteps', 'media API'] },
   { name: 'forge', about: 'Watch', terms: ['Watch'], uses: [{ repo: 'core', how: 'Core Sync reads the gateway.' }] },
   { name: 'phoebe', about: 'Software factory' },
+  { name: 'api', about: 'Arclight PHP API', status: 'legacy', replacedBy: { repo: 'core', how: 'apps/arclight serves it now.' } },
 ]
 
 test('findInMap prefers an exact repo or term, else matches names, terms and about lines', () => {
@@ -77,6 +78,26 @@ test('findInMap prefers an exact repo or term, else matches names, terms and abo
 test('usedBy lists the repos that use a repo, with how', () => {
   assert.deepEqual(usedBy(mapCatalog, 'core'), [{ repo: 'forge', how: 'Core Sync reads the gateway.' }])
   assert.deepEqual(usedBy(mapCatalog, 'phoebe'), [])
+})
+
+test('replaces lists the legacy repos a repo took over from, with how', () => {
+  assert.deepEqual(replaces(mapCatalog, 'core'), [{ repo: 'api', how: 'apps/arclight serves it now.' }])
+  assert.deepEqual(replaces(mapCatalog, 'forge'), [])
+})
+
+test('mapProblems catches bad statuses and replacedBy on live, unknown, self or unexplained successors', () => {
+  assert.deepEqual(mapProblems([
+    { name: 'a', status: 'archived' },
+    { name: 'b', replacedBy: { repo: 'a', how: 'h' } },
+    { name: 'c', status: 'legacy', replacedBy: { repo: 'gone', how: 'h' } },
+    { name: 'd', status: 'legacy', replacedBy: { repo: 'd' } },
+  ]), [
+    'a: status is "legacy" or absent, not "archived"',
+    'b: replacedBy is for legacy entries',
+    'c: replaced by gone, which is not in repos.json',
+    'd: replaced by itself',
+    'd: replaced by d without saying how',
+  ])
 })
 
 test('mapProblems catches unknown or self uses, missing how, shared terms and absolute map paths', () => {

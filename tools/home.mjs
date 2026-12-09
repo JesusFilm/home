@@ -10,6 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 export const ORG = 'JesusFilm'
 export const AREAS = ['platform', 'product', 'site', 'media', 'agents', 'engineering']
 export const CHANGES = ['worktree', 'branch']
+// An entry with no `status` is live. A legacy one is no longer developed and is kept for reference.
+export const STATUSES = ['legacy']
 // `check` calls an org repo live when its default branch has at least this many commits in LIVE_DAYS.
 const LIVE_COMMITS = 5
 const LIVE_DAYS = 90
@@ -108,12 +110,24 @@ export function changeRecipe(changes) {
 
 /**
  * What is wrong with the catalogue's map fields: `map` (the repo's own context map, a path inside it),
- * `terms` (org words that mean this repo) and `uses` ({ repo, how }: repos a change can break this one from).
+ * `terms` (org words that mean this repo), `uses` ({ repo, how }: repos a change can break this one from),
+ * `status` (absent for live, "legacy" for a repo kept for reference) and `replacedBy` ({ repo, how }: the repo
+ * doing a legacy repo's job now).
  */
 export function mapProblems(catalog) {
   const problems = []
   const owner = {}
   for (const entry of catalog) {
+    if (entry.status !== undefined && !STATUSES.includes(entry.status)) {
+      problems.push(`${entry.name}: status is "legacy" or absent, not "${entry.status}"`)
+    }
+    if (entry.replacedBy) {
+      const { repo, how } = entry.replacedBy
+      if (entry.status !== 'legacy') problems.push(`${entry.name}: replacedBy is for legacy entries`)
+      if (!catalog.some((other) => other.name === repo)) problems.push(`${entry.name}: replaced by ${repo}, which is not in repos.json`)
+      if (repo === entry.name) problems.push(`${entry.name}: replaced by itself`)
+      if (!how) problems.push(`${entry.name}: replaced by ${repo} without saying how`)
+    }
     if (entry.map !== undefined && (typeof entry.map !== 'string' || !entry.map || entry.map.startsWith('/'))) {
       problems.push(`${entry.name}: map is a path inside the repo`)
     }
@@ -143,6 +157,13 @@ export function findInMap(catalog, query) {
 export function usedBy(catalog, name) {
   return catalog.flatMap((entry) => (entry.uses ?? []).filter((use) => use.repo === name).map((use) => ({ repo: entry.name, how: use.how })))
 }
+
+/** The legacy repos whose job `name` does now, each with how. */
+export function replaces(catalog, name) {
+  return catalog.filter((entry) => entry.replacedBy?.repo === name).map((entry) => ({ repo: entry.name, how: entry.replacedBy.how }))
+}
+
+export const isLegacy = (entry) => entry.status === 'legacy'
 
 // ---------- people (people.json: { name, github: [logins], slack?: { id, handle? } }, sorted by name) ----------
 
@@ -390,7 +411,10 @@ function detect({ flags }) {
     if (!known) return
     const row = suggested.find((repo) => repo.name === known)
     if (row) row.why.push(why)
-    else suggested.push({ name: known, about: catalog.find((repo) => repo.name === known).about, why: [why] })
+    else {
+      const entry = catalog.find((repo) => repo.name === known)
+      suggested.push({ name: known, about: entry.about, ...(isLegacy(entry) && { legacy: true }), why: [why] })
+    }
   }
   for (const { name, prs } of recent ?? []) suggest(name, `${prs} PRs opened in the last ${LIVE_DAYS} days`)
   for (const { name, path } of clones) suggest(name, `cloned at ${path}`)
@@ -501,36 +525,55 @@ function catalogCommand({ flags }) {
   const catalog = loadCatalog()
   if (flags.json) return console.log(JSON.stringify(catalog, null, 2))
   const mine = loadProfile()?.repos ?? []
+  const legacy = flags.legacy !== undefined
+  const shown = catalog.filter((entry) => isLegacy(entry) === legacy)
+  if (legacy) console.log(`Legacy ${ORG} repos: no longer developed, kept as reference. Read them; build in the repo that replaced them.\n`)
   for (const area of AREAS) {
+    const rows = shown.filter((entry) => entry.area === area)
+    if (!rows.length) continue
     console.log(`${area}`)
-    for (const repo of catalog.filter((entry) => entry.area === area)) {
-      console.log(`  ${mine.includes(repo.name) ? '*' : ' '} ${repo.name}: ${repo.about || 'No description yet.'}`)
+    for (const repo of rows) {
+      const successor = repo.replacedBy ? ` Replaced by ${repo.replacedBy.repo}.` : ''
+      console.log(`  ${mine.includes(repo.name) ? '*' : ' '} ${repo.name}: ${repo.about || 'No description yet.'}${successor}`)
     }
   }
   console.log(`\n* in your profile. Clone any of them from github.com/${ORG}/<name>.`)
+  const others = catalog.length - shown.length
+  if (others) console.log(legacy ? `${others} live repos: ${SELF} catalog` : `${others} legacy repos, kept as reference: ${SELF} catalog --legacy`)
 }
 
 /** Which repo a term or repo name points at, what it uses, what uses it, and where its own map is. */
 function mapCommand({ _: words, flags }) {
   const catalog = loadCatalog()
   const query = words.join(' ').trim()
-  const mapped = (entry) => entry.map || entry.terms?.length || entry.uses?.length || usedBy(catalog, entry.name).length
+  const mapped = (entry) => entry.map || entry.terms?.length || entry.uses?.length || entry.replacedBy ||
+    usedBy(catalog, entry.name).length || replaces(catalog, entry.name).length
   const found = query ? findInMap(catalog, query) : catalog.filter(mapped)
-  if (flags.json) return console.log(JSON.stringify(found.map((entry) => ({ ...entry, usedBy: usedBy(catalog, entry.name) })), null, 2))
+  if (flags.json) {
+    const rows = found.map((entry) => ({ ...entry, usedBy: usedBy(catalog, entry.name), replaces: replaces(catalog, entry.name) }))
+    return console.log(JSON.stringify(rows, null, 2))
+  }
   if (!found.length) fail(`Nothing in repos.json matches "${query}". Try ${SELF} catalog.`)
 
   const profile = loadProfile()
   for (const entry of found) {
-    console.log(`${entry.name} (${entry.area}): ${entry.about || 'No description yet.'}`)
+    console.log(`${entry.name} (${entry.area}${isLegacy(entry) ? ', legacy: read for reference' : ''}): ${entry.about || 'No description yet.'}`)
+    if (entry.replacedBy) console.log(`  Replaced by ${entry.replacedBy.repo}: ${entry.replacedBy.how}`)
     if (entry.map) {
       const local = profile?.repos.includes(entry.name) ? join(repoPath(profile, entry.name), entry.map) : null
       console.log(`  Its own map: ${local && existsSync(local) ? local : `${entry.map} in ${ORG}/${entry.name}`}`)
     }
     if (entry.terms?.length) console.log(`  Terms: ${entry.terms.join(', ')}`)
     for (const use of entry.uses ?? []) console.log(`  Uses ${use.repo}: ${use.how}`)
-    for (const use of usedBy(catalog, entry.name)) console.log(`  Used by ${use.repo}: ${use.how}`)
+    // Legacy callers cannot break, so they get one line: `map <name>` says how each used it.
+    const users = usedBy(catalog, entry.name)
+    const legacyNames = new Set(catalog.filter(isLegacy).map((other) => other.name))
+    for (const use of users.filter((use) => !legacyNames.has(use.repo))) console.log(`  Used by ${use.repo}: ${use.how}`)
+    const oldUsers = users.filter((use) => legacyNames.has(use.repo)).map((use) => use.repo)
+    if (oldUsers.length) console.log(`  Used by legacy repos: ${oldUsers.join(', ')}`)
+    for (const old of replaces(catalog, entry.name)) console.log(`  Replaces ${old.repo} (legacy): ${old.how}`)
   }
-  if (found.some((entry) => usedBy(catalog, entry.name).length)) {
+  if (found.some((entry) => !isLegacy(entry) && usedBy(catalog, entry.name).some((use) => !isLegacy(catalog.find((other) => other.name === use.repo))))) {
     console.log('\nBefore changing a repo, check that the repos using it still work.')
   }
 }
@@ -687,30 +730,33 @@ function check() {
   const names = catalog.map((repo) => repo.name)
   const self = parseRemote(run('git', ['-C', HOME, 'remote', 'get-url', 'origin']) ?? '')
   const missing = org.filter((repo) => !repo.isArchived && commits(repo) >= LIVE_COMMITS && !names.includes(repo.name) && repo.name !== self)
-  const gone = catalog.filter((entry) => {
-    const repo = org.find((candidate) => candidate.name === entry.name)
-    return !repo || repo.isArchived
-  })
+  const find = (entry) => org.find((candidate) => candidate.name === entry.name)
+  // A legacy entry may be archived; it is gone only when the org no longer has it.
+  const gone = catalog.filter((entry) => !find(entry) || (find(entry).isArchived && !isLegacy(entry)))
+  const revived = catalog.filter((entry) => isLegacy(entry) && find(entry) && !find(entry).isArchived && commits(find(entry)) >= LIVE_COMMITS)
   const badArea = catalog.filter((entry) => !AREAS.includes(entry.area))
   const undescribed = catalog.filter((entry) => !entry.about)
   const mapErrors = mapProblems(catalog)
   const peopleErrors = peopleProblems(loadPeople())
 
   for (const repo of missing) console.log(`MISSING  ${repo.name}: ${commits(repo)} commits in ${LIVE_DAYS} days, not in repos.json`)
-  for (const entry of gone) console.log(`GONE     ${entry.name}: archived or no longer in ${ORG}`)
+  for (const entry of gone) console.log(`GONE     ${entry.name}: ${find(entry) ? 'archived: mark it legacy or remove it' : `no longer in ${ORG}`}`)
+  for (const entry of revived) console.log(`REVIVED  ${entry.name}: legacy, but ${commits(find(entry))} commits in ${LIVE_DAYS} days`)
   for (const entry of badArea) console.log(`AREA     ${entry.name}: "${entry.area}" is not one of ${AREAS.join(', ')}`)
   for (const entry of undescribed) console.log(`ABOUT    ${entry.name}: needs a description`)
   for (const problem of mapErrors) console.log(`MAP      ${problem}`)
   for (const problem of peopleErrors) console.log(`PEOPLE   ${problem}`)
-  console.log(`${catalog.length} catalogued, ${org.filter((repo) => !repo.isArchived).length} unarchived in ${ORG}.`)
-  if (missing.length || gone.length || badArea.length || mapErrors.length || peopleErrors.length) process.exit(1)
+  const legacyCount = catalog.filter(isLegacy).length
+  console.log(`${catalog.length - legacyCount} live and ${legacyCount} legacy catalogued, ${org.length} in ${ORG} (${org.filter((repo) => repo.isArchived).length} archived).`)
+  if (missing.length || gone.length || revived.length || badArea.length || mapErrors.length || peopleErrors.length) process.exit(1)
 }
 
 const HELP = `${SELF} <command>
 
   repos              Your repos: path, state, and how to change one. --json for data.
-  catalog            Every live ${ORG} repo by area. --json for data.
-  map [term|repo]    Which repo a term means, what it uses and what uses it, and its own context map.
+  catalog            Every live ${ORG} repo by area. --legacy for the old ones kept as reference; --json for data.
+  map [term|repo]    Which repo a term means, what it uses and what uses it, what it replaced or what replaced it,
+                     and its own context map.
   detect             What this machine and GitHub say you work in, as JSON. --root <dir> to look elsewhere.
   init               Write your profile: --repos a,b [--root <dir>] [--changes worktree|branch]
                      [--agents claude,codex,cursor] [--path <repo>=<dir>]

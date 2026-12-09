@@ -23,8 +23,9 @@ and 8. One who only wants Slack connected, or their people.json entry added or c
 
 2. **Interview.** Ask all four questions in one round, with the harness's question tool when it has one. Offer a
    default for each: the existing `profile` value, else the detected one.
-   - **Repos**: which repos do you work in? List `suggested` with each repo's reasons. Add the output of
-     `node tools/home.mjs catalog` when the developer wants to browse, or when `suggested` is empty.
+   - **Repos**: which repos do you work in? List `suggested` with each repo's reasons; mark a `legacy: true` one as
+     legacy (kept for reference, no longer developed). Add the output of `node tools/home.mjs catalog` when the
+     developer wants to browse, or when `suggested` is empty.
    - **Root**: which folder holds your clones? Default `roots[0]`. On a different answer, rerun
      `detect --root <dir>` and offer the new `suggested` before moving on.
    - **Changes**: how should an agent change one of your repos from here?
