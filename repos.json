@@ -392,18 +392,6 @@
     ]
   },
   {
-    "name": "jfp-changelog",
-    "area": "agents",
-    "about": "History of software shipped at Jesus Film, with a changelog skill and MCP server.",
-    "map": "CONTEXT.md",
-    "terms": ["Changelog MCP", "changelog skill", "changelog.jesusfilm.org"],
-    "uses": [
-      {"repo": "forge", "how": "app/lib/auth/config.ts signs users and MCP clients in through Forge Auth; forge's apps/auth owns the changelog:* scopes and hardcodes the Changelog MCP resource URL (changelog-oauth-resources.ts)."},
-      {"repo": "security-scanning", "how": ".github/workflows/community-security-scan.yml calls the shared scan.yml workflow."},
-      {"repo": "tandem-network", "how": "pr-title.yml, security-image.yml, verify.yml run on the jfp-proxmox-private self-hosted runners tandem-network provisions."}
-    ]
-  },
-  {
     "name": "mpdx-mcp-server",
     "area": "agents",
     "about": "MCP server for the MPDX GraphQL API: contacts, tasks, donations, appeals.",
